@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LMS Alfiyyah Ibnu Malik | LBBA Miftahul Islam</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Amiri, Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Pengaturan teks Arab agar harakat terbaca lega dan tidak bertumpuk */
+        .arabic-bait {
+            font-family: 'Amiri', serif;
+            line-height: 2.35;
+            word-spacing: 0.14em;
+        }
+        .arabic-inline {
+            font-family: 'Amiri', serif;
+            font-size: 1.3em;
+            line-height: 1.85;
+        }
+        /* Pola geometris Islami halus */
+        .islamic-pattern {
+            background-color: #064e3b;
+            background-image: radial-gradient(#fbbf24 0.75px, transparent 0.75px), radial-gradient(#fbbf24 0.75px, #064e3b 0.75px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+        /* Animasi shake saat password salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            15%, 45%, 75% { transform: translateX(-8px); }
+            30%, 60%, 90% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        /* Safe area untuk bottom bar mobile */
+        .pb-safe {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+        /* Hide scrollbar horizontal filter */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Styling khusus cetak sertifikat */
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-printable, #certificate-printable * { visibility: visible; }
+            #certificate-printable {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 20px;
+                box-shadow: none !important;
+                border: 8px double #064e3b !important;
+                transform: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950 pb-20 lg:pb-6">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-[70] flex flex-col gap-2 pointer-events-none items-center sm:items-end"></div>
+
+    <!-- ===================================================================== -->
+    <!-- GERBANG MASUK 2 LANGKAH (NAMA + PASSWORD alfiyyah76)                  -->
+    <!-- ===================================================================== -->
+    <div id="auth-gate-modal" class="fixed inset-0 z-[60] hidden items-center justify-center islamic-pattern p-4 overflow-y-auto">
+        <div id="auth-card" class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border-2 border-amber-400/50 relative my-auto">
+            <!-- Logo & Judul -->
+            <div class="text-center">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-emerald-50 rounded-2xl border border-emerald-200 flex items-center justify-center p-2 shadow-sm mb-3">
+                    <img src="https://res.cloudinary.com/dbniitdej/image/upload/v1797230195/logo2_17_162644_lzddb2.png"
+                         onerror="this.src='https://placehold.co/80x80/064e3b/fbbf24?text=LBBA'"
+                         alt="Logo LBBA Miftahul Islam" class="w-full h-full object-contain">
+                </div>
+                <p class="font-arabic text-xl text-emerald-800 font-bold">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Majelis Alfiyyah Ibnu Malik</h2>
+                <p class="text-xs text-slate-500 mt-1">LBBA Miftahul Islam • Pengampu: <strong class="text-emerald-800">Ustad Ilmi</strong></p>
+
+                <!-- Step Indicator -->
+                <div class="flex items-center justify-center gap-2 mt-4">
+                    <span id="step-dot-1" class="h-2 w-8 rounded-full bg-emerald-700 transition-all"></span>
+                    <span id="step-dot-2" class="h-2 w-8 rounded-full bg-slate-200 transition-all"></span>
+                </div>
+            </div>
+
+            <!-- LANGKAH 1: NAMA SANTRI -->
+            <form id="auth-step-1" class="mt-6 space-y-4">
+                <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-100 text-xs text-emerald-900 leading-relaxed">
+                    <strong>Langkah 1 dari 2:</strong> Masukkan nama lengkap Anda untuk pencatatan progres hafalan, nilai tamrinat, dan pencetakan <strong>Sertifikat Kelulusan</strong>.
+                </div>
+                <div>
+                    <label for="auth-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Santri / Peserta</label>
+                    <input type="text" id="auth-name-input" required autocomplete="name" placeholder="Contoh: Ahmad Zaini Dahlan"
+                           class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition text-slate-900 font-medium text-sm">
+                </div>
+                <button type="submit" class="w-full min-h-[48px] py-3.5 px-4 bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                    <span>Lanjut ke Verifikasi Password</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- LANGKAH 2: PASSWORD AKSES MAJELIS -->
+            <form id="auth-step-2" class="mt-6 space-y-4 hidden">
+                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+                    <p>Ahlan wa Sahlan, <strong id="auth-greeting-name" class="text-emerald-900">Santri</strong>!</p>
+                    <p class="mt-1"><strong>Langkah 2 dari 2:</strong> Masukkan <strong>Password Akses Majelis</strong> untuk membuka seluruh 24 Bab Alfiyyah Ibnu Malik.</p>
+                </div>
+                <div>
+                    <label for="auth-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Akses Majelis</label>
+                    <div class="relative">
+                        <input type="password" id="auth-password-input" required autocomplete="current-password" placeholder="Masukkan password majelis..."
+                               class="w-full pl-4 pr-12 py-3.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition text-slate-900 font-medium text-sm">
+                        <button type="button" id="toggle-password-btn" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-emerald-800 rounded-lg" aria-label="Tampilkan Password">
+                            <i data-lucide="eye" id="eye-icon" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <p id="auth-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-2 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span>Password salah! Silakan periksa kembali password akses majelis.</span>
+                    </p>
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" id="auth-back-btn" class="min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Ubah Nama</span>
+                    </button>
+                    <button type="submit" class="flex-1 min-h-[48px] py-3 px-4 bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                        <i data-lucide="unlock" class="w-4 h-4 text-amber-400"></i>
+                        <span>Masuk Majelis</span>
+                    </button>
+                </div>
+            </form>
+
+            <p class="text-[11px] text-center text-slate-400 mt-6">
+                Lembaga Bimbingan Baca Kitab Kuning (LBBA) Miftahul Islam
+            </p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL INDEKS LENGKAP 78 BAB (1002 BAIT) & IMPOR BAIT KUSTOM           -->
+    <!-- ===================================================================== -->
+    <div id="index-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="p-4 sm:p-5 bg-emerald-950 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg text-amber-400">Peta Indeks Penuh 1002 Bait Alfiyyah</h3>
+                    <p class="text-xs text-emerald-200">Struktur resmi 78 Bab Matan Alfiyyah Ibnu Malik + Impor Bait Kustom</p>
+                </div>
+                <button onclick="closeIndexModal()" class="p-2 rounded-xl text-emerald-200 hover:bg-emerald-900">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <!-- Tabs dalam Modal -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-2">
+                <button onclick="switchIndexTab('map')" id="tab-index-map" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-700 text-emerald-800">Peta 78 Bab (1–1002)</button>
+                <button onclick="switchIndexTab('import')" id="tab-index-import" class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">Tambah / Impor Bait (JSON)</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+                <!-- Tab 1: Peta 78 Bab -->
+                <div id="panel-index-map" class="space-y-3">
+                    <input type="text" id="search-full-index" placeholder="Cari bab dalam peta 1002 bait..." oninput="renderFullIndexMap(this.value)"
+                           class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-600">
+                    <div id="full-index-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+                <!-- Tab 2: Tambah / Impor Bait Kustom -->
+                <div id="panel-index-import" class="hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+                        <strong>Fitur Ekspansi Koleksi (Hingga 1002 Bait Penuh):</strong> Ustad atau Santri dapat menambahkan bait kustom tambahan ke dalam bab mana pun menggunakan format JSON di bawah ini. Data tersimpan otomatis di perangkat Anda.
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Bab Tujuan:</label>
+                        <select id="import-target-chapter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tempel Data Bait (Format JSON Array):</label>
+                        <textarea id="import-json-input" rows="7" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:border-emerald-600" placeholder='[
+  {
+    "number": 16,
+    "arabicFirst": "كَالشَّبَهِ الْوَضْعِيِّ فِي اسْمَيْ جِئْتَنَا",
+    "arabicSecond": "وَالْمَعْنَوِيِّ فِي مَتَى وَفِي هُنَا",
+    "translation": "Seperti keserupaan wadh&#39;i pada dua isim dalam lafaz Ji&#39;tana, dan ma&#39;nawi pada Mata dan Huna.",
+    "beginnerNote": "Isim menjadi mabni jika bentuknya pendek seperti huruf atau maknanya mirip huruf.",
+    "ibnuAqilExplanation": "Ibnu Aqil merinci 4 sebab kemiripan isim dengan huruf.",
+    "nahwuAnalysis": "Terkait hukum Bina pada Isim Dhamir dan Istifham.",
+    "shorofAnalysis": "Lafaz جِئْتَنَا terdiri dari fi&#39;il جَاءَ + Ta&#39; Fa&#39;il + Na Maf&#39;ul.",
+    "balaghahAnalysis": "Penggunaan contoh ringkas (Ijaz).",
+    "examples": []
+  }
+]'></textarea>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="importCustomBaits()" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Simpan Bait ke Bab</span>
+                        </button>
+                        <button onclick="resetCustomBaits()" class="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs sm:text-sm font-semibold">
+                            Hapus Semua Bait Kustom
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP NAVIGATION BAR                                                    -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20 gap-2">
+                <!-- Brand & Logo -->
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <button id="mobile-menu-btn" class="lg:hidden p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none" aria-label="Buka Daftar Bab">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="switchView('dashboard')">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center p-1 shadow-sm shrink-0">
+                            <img src="https://res.cloudinary.com/dbniitdej/image/upload/v1797230195/logo2_17_162644_lzddb2.png"
+                                 onerror="this.src='https://placehold.co/80x80/064e3b/fbbf24?text=LBBA'"
+                                 alt="Logo LBBA" class="w-full h-full object-contain">
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h1 class="font-bold text-sm sm:text-lg text-emerald-950 truncate">Alfiyyah Ibnu Malik</h1>
+                                <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                                    24 Bab • 1002 Bait
+                                </span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-500 truncate">LBBA Miftahul Islam • <span class="text-emerald-800 font-semibold">Ustad Ilmi</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Tabs -->
+                <nav class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="switchView('dashboard')" id="dnav-dashboard" class="px-3.5 py-2 rounded-lg text-xs font-bold transition">Beranda</button>
+                    <button onclick="openChapter(appState.currentChapterId || 'bab-1')" id="dnav-lesson" class="px-3.5 py-2 rounded-lg text-xs font-bold transition">Kajian</button>
+                    <button onclick="switchView('tahfidz')" id="dnav-tahfidz" class="px-3.5 py-2 rounded-lg text-xs font-bold transition">Tahfidz</button>
+                    <button onclick="switchView('glossary')" id="dnav-glossary" class="px-3.5 py-2 rounded-lg text-xs font-bold transition">Kamus & I'rab</button>
+                    <button onclick="switchView('certificate')" id="dnav-certificate" class="px-3.5 py-2 rounded-lg text-xs font-bold transition">Sertifikat</button>
+                </nav>
+
+                <!-- Profile & Actions -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <div class="hidden xl:flex flex-col items-end mr-1">
+                        <span class="text-[11px] font-semibold text-slate-500">Progres: <strong id="nav-progress-text" class="text-emerald-700">0%</strong></span>
+                        <div class="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                            <div id="nav-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="openProfileMenu()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition" title="Profil & Keluar">
+                        <i data-lucide="user-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                        <span id="display-student-name" class="max-w-[75px] sm:max-w-[120px] truncate">Santri</span>
+                    </button>
+
+                    <button onclick="logoutSession()" class="p-2 min-w-[40px] min-h-[40px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center transition" title="Keluar / Ganti Akun">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN LAYOUT CONTAINER                                                 -->
+    <!-- ===================================================================== -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div class="flex flex-col lg:flex-row gap-6">
+
+            <!-- Sidebar Kurikulum (Desktop & Mobile Drawer) -->
+            <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-[86vw] max-w-xs bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:w-80 lg:rounded-2xl lg:border lg:shadow-sm lg:h-[calc(100vh-7rem)] lg:sticky lg:top-24 flex flex-col transition-transform duration-300 ease-in-out no-print">
+                <!-- Sidebar Header -->
+                <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-emerald-950 text-white lg:rounded-t-2xl">
+                    <div>
+                        <h2 class="font-bold text-sm tracking-wide uppercase text-amber-400">24 Bab Alfiyyah</h2>
+                        <p class="text-[11px] text-emerald-200 mt-0.5">Bait 1 – 1002 • Nahwu, Shorof, Balaghah</p>
+                    </div>
+                    <button id="close-sidebar-btn" class="lg:hidden p-2 rounded-lg text-emerald-200 hover:bg-emerald-900">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Search & Category Filter -->
+                <div class="p-3 border-b border-slate-100 bg-slate-50 space-y-2.5">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-curriculum" placeholder="Cari bab, bait, atau lafaz..."
+                               class="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div id="category-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Module List -->
+                <div id="module-list" class="flex-1 overflow-y-auto p-3 space-y-2">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Sidebar Footer -->
+                <div class="p-3 border-t border-slate-100 bg-slate-50 lg:rounded-b-2xl space-y-2">
+                    <button onclick="openIndexModal(); closeMobileSidebar();" class="w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                        <span>Peta 78 Bab (1002 Bait) & Impor</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Mobile Sidebar Backdrop -->
+            <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-slate-900/50 hidden lg:hidden"></div>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 min-w-0">
+
+                <!-- ========================================================= -->
+                <!-- VIEW 1: DASHBOARD / BERANDA                               -->
+                <!-- ========================================================= -->
+                <div id="view-dashboard" class="space-y-5 sm:space-y-6">
+                    <!-- Hero Banner -->
+                    <div class="relative overflow-hidden rounded-3xl islamic-pattern text-white p-5 sm:p-9 shadow-lg border border-emerald-800">
+                        <div class="relative z-10 max-w-3xl">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-900/90 border border-amber-400/40 text-amber-300 text-[11px] sm:text-xs font-semibold mb-3">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>Kurikulum Lengkap 24 Bab • Syarah Ibnu Aqil • Ramah Pemula</span>
+                            </div>
+                            <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+                                Menguasai <span class="text-amber-400">Alfiyyah Ibnu Malik</span> dari Bait 1 hingga 1002
+                            </h2>
+                            <p class="mt-2.5 text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                                Pelajari matan asli berharakat lengkap dengan bahasa Indonesia yang membumi, bedah <strong>Nahwu, Shorof, & Balaghah</strong>, latihan <strong>Tahfidz</strong>, serta <strong>Matriks I'rab Pemula</strong> bimbingan <strong>Ustad Ilmi</strong>.
+                            </p>
+                            <div class="mt-5 flex flex-wrap items-center gap-2.5">
+                                <button onclick="startFirstUncompletedModule()" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+                                    <i data-lucide="play-circle" class="w-4 h-4"></i>
+                                    <span>Lanjutkan Mengaji</span>
+                                </button>
+                                <button onclick="switchView('tahfidz')" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-900 text-white border border-emerald-700 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                                    <i data-lucide="repeat" class="w-4 h-4 text-amber-400"></i>
+                                    <span>Mode Tahfidz</span>
+                                </button>
+                                <button onclick="openIndexModal()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                                    <i data-lucide="map" class="w-4 h-4 text-amber-300"></i>
+                                    <span>Indeks 1002 Bait</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistik Belajar Santri -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center gap-2 text-emerald-700 mb-1">
+                                <i data-lucide="layers" class="w-4 h-4"></i>
+                                <span class="text-[11px] font-semibold text-slate-500">Bab Lulus</span>
+                            </div>
+                            <p class="text-xl sm:text-2xl font-extrabold text-slate-900"><span id="stat-completed-chapters">0</span> <span class="text-xs font-normal text-slate-400">/ <span id="stat-total-chapters">24</span></span></p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center gap-2 text-amber-600 mb-1">
+                                <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+                                <span class="text-[11px] font-semibold text-slate-500">Bait Dihafal</span>
+                            </div>
+                            <p class="text-xl sm:text-2xl font-extrabold text-slate-900"><span id="stat-memorized-baits">0</span> <span class="text-xs font-normal text-slate-400">/ <span id="stat-total-baits">0</span></span></p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center gap-2 text-blue-600 mb-1">
+                                <i data-lucide="award" class="w-4 h-4"></i>
+                                <span class="text-[11px] font-semibold text-slate-500">Rata-Rata Kuis</span>
+                            </div>
+                            <p class="text-xl sm:text-2xl font-extrabold text-slate-900"><span id="stat-avg-score">0</span><span class="text-xs font-normal text-slate-400">%</span></p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center gap-2 text-indigo-600 mb-1">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                <span class="text-[11px] font-semibold text-slate-500">Progres Khatam</span>
+                            </div>
+                            <p class="text-xl sm:text-2xl font-extrabold text-emerald-700"><span id="stat-progress-percent">0</span>%</p>
+                        </div>
+                    </div>
+
+                    <!-- Backup & Restore Progres -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="hard-drive-download" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs sm:text-sm font-bold text-slate-900">Cadangkan & Pulihkan Progres Belajar</h4>
+                                <p class="text-[11px] text-slate-500">Simpan data hafalan, catatan pribadi, dan nilai kuis ke file .json</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportProgressJSON()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Ekspor</span>
+                            </button>
+                            <label class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>Impor</span>
+                                <input type="file" accept=".json" onchange="importProgressJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Silabus 24 Bab -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Silabus Lengkap 24 Bab Alfiyyah</h3>
+                            <span class="text-xs text-slate-500">Ketuk bab untuk mulai mengaji</span>
+                        </div>
+                        <div id="dashboard-chapters-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                            <!-- Diisi dinamis -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- VIEW 2: RUANG KAJIAN MATERI (LESSON VIEW)                 -->
+                <!-- ========================================================= -->
+                <div id="view-lesson" class="hidden space-y-5">
+                    <!-- Sticky Reader Controls -->
+                    <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2">
+                            <button onclick="switchView('dashboard')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="Kembali ke Beranda">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            </button>
+                            <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                                <button onclick="setReaderMode('beginner')" id="btn-mode-beginner" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition">Pemula</button>
+                                <button onclick="setReaderMode('complete')" id="btn-mode-complete" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition">Lengkap</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="adjustArabicFont(-2)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50" title="Perkecil Font Arab">A-</button>
+                            <button onclick="adjustArabicFont(2)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50" title="Perbesar Font Arab">A+</button>
+                            <button id="prev-chapter-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">&larr; Bab</button>
+                            <button id="next-chapter-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-800 text-white text-xs font-semibold hover:bg-emerald-900 disabled:opacity-40">Bab &rarr;</button>
+                        </div>
+                    </div>
+
+                    <!-- Header Bab -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-5">
+                            <div>
+                                <span id="lesson-badge" class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">Bab 1</span>
+                                <h2 id="lesson-title" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900">Judul Bab</h2>
+                                <p id="lesson-subtitle" class="text-xs sm:text-sm text-slate-600 mt-1">Ringkasan bab</p>
+                            </div>
+                            <div class="sm:text-right">
+                                <p id="lesson-arabic-title" class="font-arabic text-2xl sm:text-3xl font-bold text-emerald-900" dir="rtl">بَابٌ</p>
+                            </div>
+                        </div>
+
+                        <!-- Pengantar Pemula -->
+                        <div class="mt-5 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs sm:text-sm font-bold text-amber-950">Pengantar Mudah Pemula (Ustad Ilmi)</h4>
+                                <p id="lesson-intro" class="text-xs sm:text-sm text-amber-900/90 mt-1 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Bait -->
+                    <div id="baits-container" class="space-y-5"></div>
+
+                    <!-- Tamrinat / Kuis Bab Ini -->
+                    <div id="quiz-section" class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-800 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Tamrinat (Uji Pemahaman Bab)</h3>
+                                    <p class="text-xs text-slate-500">Raih skor minimal 70% untuk menandai bab ini lulus.</p>
+                                </div>
+                            </div>
+                            <span id="quiz-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Belum Lulus</span>
+                        </div>
+
+                        <div id="quiz-questions-container" class="space-y-4"></div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div id="quiz-feedback" class="text-xs sm:text-sm font-semibold"></div>
+                            <button onclick="submitChapterQuiz()" class="w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                <span>Periksa Jawaban & Simpan Progres</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- VIEW 3: MODE TAHFIDZ / HAFALAN NADZOM                     -->
+                <!-- ========================================================= -->
+                <div id="view-tahfidz" class="hidden space-y-5">
+                    <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="repeat" class="w-6 h-6 text-emerald-700"></i>
+                                    <span>Mode Tahfidz & Drill Nadzom</span>
+                                </h2>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">Latih hafalan bait Alfiyyah dengan menyembunyikan lanjutan syathr kedua atau terjemahannya.</p>
+                            </div>
+                            <div class="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
+                                Hafal: <span id="tahfidz-count-text">0 / 0</span> Bait
+                            </div>
+                        </div>
+
+                        <!-- Kontrol Filter Tahfidz -->
+                        <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <select id="tahfidz-chapter-filter" onchange="renderTahfidzView()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
+                                <option value="all">Semua Bab (24 Bab)</option>
+                            </select>
+                            <select id="tahfidz-status-filter" onchange="renderTahfidzView()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
+                                <option value="all">Semua Status Bait</option>
+                                <option value="unmemorized">Belum Hafal</option>
+                                <option value="memorized">Sudah Hafal</option>
+                                <option value="bookmarked">Ditandai (Bookmark)</option>
+                            </select>
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleTahfidzOption('hideSecond')" id="btn-hide-second" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold border transition">Tutup Syathr 2</button>
+                                <button onclick="toggleTahfidzOption('hideTrans')" id="btn-hide-trans" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold border transition">Tutup Arti</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Kartu Flashcard Tahfidz -->
+                    <div id="tahfidz-cards-container" class="space-y-4"></div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- VIEW 4: KAMUS ISTILAH & MATRIKS I'RAB PEMULA              -->
+                <!-- ========================================================= -->
+                <div id="view-glossary" class="hidden space-y-6">
+                    <!-- Matriks Tanda I'rab -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm">
+                        <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="table-2" class="w-6 h-6 text-emerald-700"></i>
+                            <span>Matriks Tanda I'rab Lengkap (Pegangan Pemula)</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">Kunci utama membaca kitab gundul: kenali tanda Rafa', Nashab, Jar, dan Jazm untuk 9 jenis kata.</p>
+
+                        <div class="overflow-x-auto -mx-5 sm:mx-0 px-5 sm:px-0">
+                            <table class="w-full min-w-[680px] text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-emerald-950 text-white">
+                                        <th class="p-3 rounded-tl-xl font-bold">Jenis Kata</th>
+                                        <th class="p-3 font-bold text-amber-300">Rafa' (Subjek)</th>
+                                        <th class="p-3 font-bold text-emerald-200">Nashab (Objek)</th>
+                                        <th class="p-3 font-bold text-sky-200">Jar (Kata Depan)</th>
+                                        <th class="p-3 rounded-tr-xl font-bold text-rose-200">Jazm (Fi'il)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="irab-matrix-body" class="divide-y divide-slate-200">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Glosarium Nahwu, Shorof & Balaghah -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900">Kamus Istilah Nahwu, Shorof & Balaghah</h3>
+                                <p class="text-xs text-slate-500">Penjelasan istilah klasik dengan bahasa yang sangat mudah dicerna pemula.</p>
+                            </div>
+                            <div class="relative w-full sm:w-64">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="search-glossary" oninput="renderGlossary(this.value)" placeholder="Cari istilah (misal: Mubtada)..."
+                                       class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-600">
+                            </div>
+                        </div>
+                        <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- VIEW 5: SERTIFIKAT KELULUSAN (SYAHADAH)                   -->
+                <!-- ========================================================= -->
+                <div id="view-certificate" class="hidden space-y-5">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Sertifikat Kelulusan (Syahadah)</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                                Lulus minimal <strong>80% dari seluruh 24 bab</strong> (19 Bab) untuk membuka kunci cetak resmi LBBA Miftahul Islam.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                            <button onclick="switchView('dashboard')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50">
+                                Kembali
+                            </button>
+                            <button id="print-cert-btn" onclick="printCertificate()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                                <span>Cetak / PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Notice Lock -->
+                    <div id="cert-lock-notice" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3 no-print">
+                        <i data-lucide="lock" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                        <div class="text-xs sm:text-sm text-amber-900">
+                            <strong>Status Sertifikat: Terkunci (Progres Anda <span id="cert-progress-percent">0%</span>).</strong>
+                            Selesaikan tamrinat hingga minimal 80% bab untuk membuka tombol cetak resmi. Di bawah ini adalah pratinjau syahadah atas nama Anda.
+                        </div>
+                    </div>
+
+                    <!-- Kanvas Sertifikat (Responsif di Mobile via horizontal scroll bersih) -->
+                    <div class="overflow-x-auto pb-4">
+                        <div id="certificate-printable" class="min-w-[760px] max-w-4xl mx-auto bg-white border-[12px] border-double border-emerald-900 p-8 sm:p-12 rounded-xl shadow-2xl relative overflow-hidden">
+                            <div class="absolute top-3 left-3 w-14 h-14 border-t-4 border-l-4 border-amber-500"></div>
+                            <div class="absolute top-3 right-3 w-14 h-14 border-t-4 border-r-4 border-amber-500"></div>
+                            <div class="absolute bottom-3 left-3 w-14 h-14 border-b-4 border-l-4 border-amber-500"></div>
+                            <div class="absolute bottom-3 right-3 w-14 h-14 border-b-4 border-r-4 border-amber-500"></div>
+
+                            <img src="https://res.cloudinary.com/dbniitdej/image/upload/v1797230195/logo2_17_162644_lzddb2.png"
+                                 onerror="this.style.display='none'"
+                                 alt="Watermark" class="absolute inset-0 m-auto w-80 h-80 object-contain opacity-[0.04] pointer-events-none">
+
+                            <div class="text-center relative z-10">
+                                <img src="https://res.cloudinary.com/dbniitdej/image/upload/v1797230195/logo2_17_162644_lzddb2.png"
+                                     onerror="this.src='https://placehold.co/80x80/064e3b/fbbf24?text=LBBA'"
+                                     alt="Logo LBBA" class="w-20 h-20 mx-auto object-contain mb-2">
+                                <p class="font-arabic text-2xl text-emerald-900 font-bold">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+                                <h1 class="text-2xl sm:text-3xl font-serif font-bold tracking-wider text-emerald-950 uppercase mt-1">
+                                    Sertifikat Kelulusan (Syahadah)
+                                </h1>
+                                <p class="text-xs font-bold tracking-[0.2em] text-amber-600 uppercase mt-1">
+                                    Lembaga Bimbingan Baca Kitab Kuning (LBBA) Miftahul Islam
+                                </p>
+                                <div class="w-48 h-0.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto mt-3"></div>
+                            </div>
+
+                            <div class="text-center mt-7 space-y-4 relative z-10">
+                                <p class="text-sm text-slate-600 italic">Diberikan dengan penuh rasa takzim dan apresiasi kepada:</p>
+                                <div class="py-1">
+                                    <h2 id="cert-student-name" class="text-3xl sm:text-4xl font-serif font-bold text-emerald-900 border-b-2 border-slate-300 inline-block px-8 pb-1">Nama Santri</h2>
+                                </div>
+                                <p class="text-sm text-slate-700 max-w-2xl mx-auto leading-relaxed">
+                                    Telah menyelesaikan dengan baik rangkaian pembelajaran 24 Bab, pendalaman kaidah <strong>Nahwu, Shorof, dan Balaghah</strong>, serta lulus evaluasi pada kajian kitab:
+                                </p>
+                                <div class="py-1">
+                                    <p class="font-arabic text-2xl text-emerald-950 font-bold">أَلْفِيَّةُ ابْنِ مَالِكٍ وَشَرْحُ ابْنِ عَقِيلٍ</p>
+                                    <p class="text-base font-bold text-slate-900 mt-1">Matan Alfiyyah Ibnu Malik (Bait 1–1002) & Syarah Ibnu Aqil</p>
+                                </div>
+                                <div class="inline-flex items-center gap-5 px-6 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900">
+                                    <span>Predikat: <strong id="cert-grade">Mumtaz (Sangat Memuaskan)</strong></span>
+                                    <span>•</span>
+                                    <span>Nomor: <strong id="cert-number">LBBA-ALF-2026-001</strong></span>
+                                </div>
+                            </div>
+
+                            <div class="mt-10 pt-4 flex justify-between items-end px-6 relative z-10">
+                                <div class="text-left text-xs text-slate-500">
+                                    <p>Diterbitkan pada tanggal:</p>
+                                    <p id="cert-date" class="font-bold text-slate-800 text-sm mt-0.5"></p>
+                                    <p class="mt-2 text-[11px] text-emerald-800 font-medium">Terverifikasi Digital • LMS LBBA Miftahul Islam</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-xs text-slate-600 mb-1">Pengampu Kajian & Pengembang Kurikulum,</p>
+                                    <div class="my-2 font-arabic text-xl text-emerald-800 italic">المجيز والمعلم</div>
+                                    <div class="w-48 border-b border-slate-800 mx-auto"></div>
+                                    <p class="font-bold text-slate-900 text-sm mt-1">Ustad Ilmi</p>
+                                    <p class="text-[11px] text-slate-500">LBBA Miftahul Islam</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (< lg)                                   -->
+    <!-- ===================================================================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_15px_rgba(0,0,0,0.05)] pb-safe no-print">
+        <div class="grid grid-cols-5 h-16">
+            <button onclick="switchView('dashboard')" id="mnav-dashboard" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-500">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span>Beranda</span>
+            </button>
+            <button onclick="openChapter(appState.currentChapterId || 'bab-1')" id="mnav-lesson" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-500">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                <span>Kajian</span>
+            </button>
+            <button onclick="switchView('tahfidz')" id="mnav-tahfidz" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-500">
+                <i data-lucide="repeat" class="w-5 h-5"></i>
+                <span>Tahfidz</span>
+            </button>
+            <button onclick="switchView('glossary')" id="mnav-glossary" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-500">
+                <i data-lucide="book-a" class="w-5 h-5"></i>
+                <span>Kamus</span>
+            </button>
+            <button onclick="switchView('certificate')" id="mnav-certificate" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-500">
+                <i data-lucide="award" class="w-5 h-5"></i>
+                <span>Sertifikat</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPT DATABASE & ENGINE LMS ALFIYYAH IBNU MALIK                      -->
+    <!-- ===================================================================== -->
+    <script>
+        const ACCESS_PASSWORD = "alfiyyah76";
+
+        // Kategori Bab untuk Filter Sidebar
+        const CATEGORIES = [
+            { id: "all", label: "Semua" },
+            { id: "dasar", label: "Dasar & Kalam" },
+            { id: "irab", label: "I'rab & Ma'rifat" },
+            { id: "nawasikh", label: "Jumlah & Nawasikh" },
+            { id: "manshubat", label: "Manshubat & Tawabi'" },
+            { id: "shorof", label: "Shorof & Khatimah" }
+        ];
+
+        // Peta Indeks Resmi 78 Bab (Bait 1 - 1002)
+        const FULL_78_INDEX = [
+            "1. Khutbah Al-Kitab (Bait 1–7)", "2. Al-Kalam wa Ma Yata'allafu Minhu (Bait 8–14)", "3. Al-Mu'rab wal-Mabni (Bait 15–51)",
+            "4. An-Nakirah wal-Ma'rifah & Dhamir (Bait 52–70)", "5. Al-'Alam (Bait 71–78)", "6. Isim Isyarah (Bait 79–87)",
+            "7. Isim Maushul (Bait 88–105)", "8. Al-Mu'arraf bi Adat At-Ta'rif (Bait 106–112)", "9. Al-Ibtida' / Mubtada' & Khabar (Bait 113–140)",
+            "10. Kaana wa Akhwatuha (Bait 141–160)", "11. Fashl fi Ma, La, Lata, In (Bait 161–166)", "12. Af'alul Muqarabah (Bait 167–173)",
+            "13. Inna wa Akhwatuha (Bait 174–200)", "14. La an-Nafiyah lil-Jinsi (Bait 201–213)", "15. Zhanna wa Akhwatuha (Bait 214–224)",
+            "16. A'lama wa Ara (Bait 225–227)", "17. Al-Fa'il (Bait 228–245)", "18. An-Na'ib 'anil-Fa'il (Bait 246–260)",
+            "19. Isytighalul-'Amil (Bait 261–269)", "20. Ta'addil-Fi'li wa Luzumuhu (Bait 270–277)", "21. At-Tanazu' fil-'Amal (Bait 278–284)",
+            "22. Al-Maf'ulul-Muthlaq (Bait 285–300)", "23. Al-Maf'ul Lahu (Bait 301–304)", "24. Al-Maf'ul Fih / Zharaf (Bait 305–316)",
+            "25. Al-Maf'ul Ma'ahu (Bait 317–320)", "26. Al-Istitsna' (Bait 321–334)", "27. Al-Hal (Bait 335–355)",
+            "28. At-Tamyiz (Bait 356–365)", "29. Huruf Al-Jar (Bait 366–386)", "30. Al-Idhafah (Bait 387–415)",
+            "31. Al-Mudhaf ila Ya'il-Mutakallim (Bait 416–420)", "32. I'malul-Mashdar (Bait 421–428)", "33. I'malu Ismil-Fa'il (Bait 429–438)",
+            "34. Abniyatul-Mashadir (Bait 439–456)", "35. Abniyatu Asma'il-Fa'ilin (Bait 457–465)", "36. Ash-Shifatul-Musyabbahah (Bait 466–474)",
+            "37. At-Ta'ajjub (Bait 475–486)", "38. Ni'ma wa Bi'sa (Bait 487–495)", "39. Af'alut-Tafdhil (Bait 496–504)",
+            "40. An-Na'at (Bait 505–518)", "41. At-Taukid (Bait 519–533)", "42. Al-'Athaf / Bayan & Nasaq (Bait 534–560)",
+            "43. Al-Badal (Bait 561–570)", "44. An-Nida' (Bait 571–585)", "45. Fashl & Al-Munada Al-Mudhaf (Bait 586–595)",
+            "46. Al-Istighatsah & An-Nudbah (Bait 596–607)", "47. At-Tarkhim (Bait 608–621)", "48. Al-Ikhtishash (Bait 622–624)",
+            "49. At-Tahdzir wal-Ighra' (Bait 625–631)", "50. Asma'ul-Af'al wal-Ashwat (Bait 632–640)", "51. Nunat-Taukid (Bait 641–645)",
+            "52. Ma La Yansharif / Ghairu Munsharif (Bait 646–675)", "53. I'rabul-Fi'li (Bait 676–696)", "54. 'Awamilul-Jazm (Bait 697–716)",
+            "55. Fashl Law (Bait 717–722)", "56. Amma, Lawla, Lawma (Bait 723–729)", "57. Al-Ikhbar bil-Ladzi (Bait 730–734)",
+            "58. Al-'Adad (Bait 735–751)", "59. Kam, Ka'ayyin, Kadza (Bait 752–757)", "60. Al-Hikayah (Bait 758–763)",
+            "61. At-Ta'nits (Bait 764–779)", "62. Al-Maqshur wal-Mamdud (Bait 780–787)", "63. Kaifiyyatu Tatsniyatil-Maqshur (Bait 788–796)",
+            "64. Jam'ut-Taksir (Bait 797–835)", "65. At-Tashghir (Bait 836–858)", "66. An-Nasab (Bait 859–881)",
+            "67. Al-Waqf (Bait 882–899)", "68. Al-Imalah (Bait 900–911)", "69. At-Tashrif (Bait 912–929)",
+            "70. Fashl fi Ziyadatil-Hamzah (Bait 930–936)", "71. Al-Ibdal (Bait 937–954)", "72. Fashl fi I'lalil-Waw wal-Ya' (Bait 955–975)",
+            "73. Fashl fi Naqlil-Harakah (Bait 976–982)", "74. Fashl fi Ibdalil-Waw (Bait 983–986)", "75. Al-Idgham (Bait 987–995)",
+            "76. Khatimah Al-Kitab (Bait 996–1002)"
+        ];
+
+        // Matriks Tanda I'rab Pemula (9 Jenis Kata)
+        const IRAB_MATRIX = [
+            { type: "Isim Mufrad (Tunggal)", rafa: "Dhammah (جَاءَ زَيْدٌ)", nashab: "Fathah (رَأَيْتُ زَيْدًا)", jar: "Kasrah (مَرَرْتُ بِزَيْدٍ)", jazm: "—" },
+            { type: "Isim Mutsanna (Ganda)", rafa: "Alif (جَاءَ الزَّيْدَانِ)", nashab: "Ya' (رَأَيْتُ الزَّيْدَيْنِ)", jar: "Ya' (مَرَرْتُ بِالزَّيْدَيْنِ)", jazm: "—" },
+            { type: "Jamak Mudzakkar Salim", rafa: "Wawu (جَاءَ الْمُسْلِمُونَ)", nashab: "Ya' (رَأَيْتُ الْمُسْلِمِينَ)", jar: "Ya' (مَرَرْتُ بِالْمُسْلِمِينَ)", jazm: "—" },
+            { type: "Jamak Muannats Salim", rafa: "Dhammah (جَاءَتِ الْمُسْلِمَاتُ)", nashab: "Kasrah (رَأَيْتُ الْمُسْلِمَاتِ)", jar: "Kasrah (مَرَرْتُ بِالْمُسْلِمَاتِ)", jazm: "—" },
+            { type: "Jamak Taksir", rafa: "Dhammah (جَاءَ الرِّجَالُ)", nashab: "Fathah (رَأَيْتُ الرِّجَالَ)", jar: "Kasrah (مَرَرْتُ بِالرِّجَالِ)", jazm: "—" },
+            { type: "Asma'us Sittah (أَبٌ، أَخٌ...)", rafa: "Wawu (جَاءَ أَبُوكَ)", nashab: "Alif (رَأَيْتُ أَبَاكَ)", jar: "Ya' (مَرَرْتُ بِأَبِيكَ)", jazm: "—" },
+            { type: "Isim Ghairu Munsharif", rafa: "Dhammah (جَاءَ أَحْمَدُ)", nashab: "Fathah (رَأَيْتُ أَحْمَدَ)", jar: "Fathah (مَرَرْتُ بِأَحْمَدَ)", jazm: "—" },
+            { type: "Fi'il Mudhari' Shahih Akhir", rafa: "Dhammah (يَكْتُبُ)", nashab: "Fathah (لَنْ يَكْتُبَ)", jar: "—", jazm: "Sukun (لَمْ يَكْتُبْ)" },
+            { type: "Af'alul Khamsah (يَفْعَلُونَ...)", rafa: "Tsubutun-Nun (يَكْتُبُونَ)", nashab: "Hadzfun-Nun (لَنْ يَكْتُبُوا)", jar: "—", jazm: "Hadzfun-Nun (لَمْ يَكْتُبُوا)" }
+        ];
+
+        // Glosarium Istilah Nahwu, Shorof & Balaghah
+        const GLOSSARY_ITEMS = [
+            { term: "I'rab (الإِعْرَابُ)", cat: "Nahwu", desc: "Perubahan harakat atau huruf akhir suatu kata karena perbedaan amil (faktor) yang memasukinya." },
+            { term: "Bina' / Mabni (الْمَبْنِيُّ)", cat: "Nahwu", desc: "Tetapnya kondisi akhir kata dalam satu keadaan selamanya, tidak berubah meski kemasukan amil apa pun." },
+            { term: "Mubtada' & Khabar", cat: "Nahwu", desc: "Subjek (pokok kalimat) dan Predikat (berita) pada kalimat nominal (Jumlah Ismiyah). Keduanya berhukum Rafa'." },
+            { term: "Fa'il & Na'ibul Fa'il", cat: "Nahwu", desc: "Fa'il adalah pelaku kata kerja aktif; Na'ibul Fa'il adalah pengganti pelaku pada kalimat pasif (Majhul)." },
+            { term: "Amil Nawasikh", cat: "Nahwu", desc: "Kata-kata penghapus hukum asal Mubtada' & Khabar, seperti Kaana, Inna, dan Zhanna beserta saudara-saudaranya." },
+            { term: "Isim Ghairu Munsharif", cat: "Nahwu", desc: "Isim yang tidak boleh ditanwin dan tanda jar-nya memakai fathah (bukan kasrah), contoh: أَحْمَدُ، مَسَاجِدُ." },
+            { term: "Tashrif (التَّصْرِيفُ)", cat: "Shorof", desc: "Perubahan bentuk satu akar kata menjadi berbagai bentuk makna (Madhi, Mudhari', Mashdar, Isim Fa'il, dll)." },
+            { term: "I'lal & Ibdal (الإِعْلَالُ وَالإِبْدَالُ)", cat: "Shorof", desc: "Mengubah, memindah harakat, atau membuang huruf illat (Alif, Wawu, Ya') agar pengucapan kata lebih ringan." },
+            { term: "Idgham (الإِدْغَامُ)", cat: "Shorof", desc: "Memasukkan huruf sukun ke dalam huruf hidup yang sama/berdekatan makhraj sehingga bertasydid, contoh: مَدَّ." },
+            { term: "Bara'atul Istihlal", cat: "Balaghah", desc: "Keindahan pembukaan kitab yang kata-katanya sudah mengisyaratkan tema besar isi kitab tersebut." },
+            { term: "Jinas Tam (الْجِنَاسُ التَّامُّ)", cat: "Balaghah", desc: "Kesamaan lafaz dan harakat dua kata dalam satu bait namun memiliki makna yang berbeda, contoh: مَالِكِ (nama) & مَالِكِ (Allah)." },
+            { term: "Ijaz Qashr (إِيجَازُ الْقَصْرِ)", cat: "Balaghah", desc: "Susunan kata yang sangat singkat tetapi mengandung makna yang sangat luas dan padat." }
+        ];
+
+        /**
+         * KURIKULUM SUPER LENGKAP 24 BAB ALFIYYAH IBNU MALIK
+         * Mencakup Bait 1 (Khutbah Al-Kitab) hingga Bait 1002 (Khatimah Al-Kitab)
+         * Matan Arab Asli Berharakat Valid + Terjemah + Inti Pemula + Syarah Ibnu Aqil + 3 Ilmu + Contoh I'rab + Kuis
+         */
+        const BASE_CURRICULUM = [
+            {
+                id: "bab-1", number: 1, category: "dasar",
+                title: "Khutbah Al-Kitab (Mukadimah)", arabicTitle: "خُطْبَةُ الْكِتَابِ", baitRange: "Bait 1 – 7",
+                summary: "Pujian kepada Allah, shalawat kepada Nabi SAW, permohonan pertolongan, dan keunggulan Alfiyyah atas kitab Ibnu Mu'thi.",
+                introForBeginners: "Imam Ibnu Malik membuka kitab seribu bait ini dengan adab seorang ulama: memuji Allah, bershalawat, memohon pertolongan, dan menghormati guru/pendahulunya (Imam Ibnu Mu'thi).",
+                baits: [
+                    {
+                        number: 1, arabicFirst: "قَالَ مُحَمَّدٌ هُوَ ابْنُ مَالِكِ", arabicSecond: "أَحْمَدُ رَبِّي اللَّهَ خَيْرَ مَالِكِ",
+                        translation: "Berkata Muhammad—yaitu Ibnu Malik—: Aku memuji Tuhanku, Allah, sebaik-baik Dzat Yang Merajai.",
+                        beginnerNote: "Penyebutan nama sendiri di awal kitab adalah tradisi ulama agar ilmu jelas sanadnya, dan kata 'Ahmadu' berarti pujian terus-menerus.",
+                        ibnuAqilExplanation: "Ibnu Aqil menjelaskan bahwa Fi'il Mudhari' (أَحْمَدُ) dipilih untuk menunjukkan pembaruan pujian setiap saat. Lafaz اللَّهَ adalah 'Athaf Bayan dari رَبِّي.",
+                        nahwuAnalysis: "قَالَ: Fi'il Madhi | مُحَمَّدٌ: Fa'il Marfu' | اللَّهَ: 'Athaf Bayan Manshub | خَيْرَ: Hal Manshub.",
+                        shorofAnalysis: "مَالِكِ adalah Isim Fa'il dari مَلَكَ - يَمْلِكُ (memiliki/merajai).",
+                        balaghahAnalysis: "Jinas Tam antara مَالِكِ (kakek penulis) dan مَالِكِ (Allah Sang Penguasa).",
+                        examples: [{ arabic: "أَحْمَدُ اللَّهَ عَلَى نِعْمَةِ الْعِلْمِ", latin: "Ahmadullaha 'ala ni'matil-'ilmi", meaning: "Aku memuji Allah atas nikmat ilmu.", irab: "أَحْمَدُ: Fi'il Mudhari' Marfu' | اللَّهَ: Maf'ul Bih Manshub." }]
+                    },
+                    {
+                        number: 2, arabicFirst: "مُصَلِّيًا عَلَى النَّبِيِّ الْمُصْطَفَى", arabicSecond: "وَآلِهِ الْمُسْتَكْمِلِينَ الشَّرَفَا",
+                        translation: "Seraya bershalawat kepada Nabi yang terpilih (Muhammad SAW), dan keluarganya yang mencapai puncak kemuliaan.",
+                        beginnerNote: "Kata 'Mushalliyan' menjelaskan keadaan penulis saat memuji Allah, yakni sambil bershalawat.",
+                        ibnuAqilExplanation: "Al-Musthafa berarti yang dipilih Allah. Al-Al (keluarga Nabi) dalam konteks doa mencakup seluruh umat beliau yang bertakwa.",
+                        nahwuAnalysis: "مُصَلِّيًا: Hal Manshub dengan fathah | الشَّرَفَا: Maf'ul Bih bagi Isim Fa'il الْمُسْتَكْمِلِينَ.",
+                        shorofAnalysis: "الْمُصْطَفَى: Isim Maf'ul dari اِصْطَفَى (asalnya اِصْتَفَى, Ta' diganti Tha').",
+                        balaghahAnalysis: "Bara'atul Istihlal: pembukaan yang indah dan penuh adab.",
+                        examples: [{ arabic: "جَاءَ الطَّالِبُ مُبْتَسِمًا", latin: "Ja'ath-thalibu mubtasiman", meaning: "Santri itu datang sambil tersenyum.", irab: "مُبْتَسِمًا: Hal Manshub." }]
+                    },
+                    {
+                        number: 3, arabicFirst: "وَأَسْتَعِينُ اللَّهَ فِي أَلْفِيَّهْ", arabicSecond: "مَقَاصِدُ النَّحْوِ بِهَا مَحْوِيَّهْ",
+                        translation: "Dan aku memohon pertolongan kepada Allah dalam menyusun Alfiyyah, yang mana inti ilmu Nahwu terangkum di dalamnya.",
+                        beginnerNote: "Dinamakan Alfiyyah karena jumlah baitnya seribu (alfun = seribu), merangkum seluruh inti Nahwu dan Shorof.",
+                        ibnuAqilExplanation: "Ibnu Malik bersandar penuh pada pertolongan Allah agar kitab ringkas ini dapat menghimpun kaidah penting bahasa Arab.",
+                        nahwuAnalysis: "مَقَاصِدُ: Mubtada' Marfu' | مَحْوِيَّهْ: Khabar Mubtada'.",
+                        shorofAnalysis: "مَحْوِيَّهْ: Isim Maf'ul dari حَوَى - يَحْوِي (merangkum).",
+                        balaghahAnalysis: "Qashr Idhafi dengan mendahulukan بِهَا atas مَحْوِيَّهْ.",
+                        examples: [{ arabic: "نَسْتَعِينُ اللَّهَ فِي كُلِّ أَمْرٍ", latin: "Nasta'inullaha fi kulli amrin", meaning: "Kami memohon pertolongan Allah dalam setiap urusan.", irab: "نَسْتَعِينُ: Fi'il Mudhari' | اللَّهَ: Maf'ul Bih." }]
+                    },
+                    {
+                        number: 4, arabicFirst: "تُقَرِّبُ الْأَقْصَى بِلَفْظٍ مُوجَزِ", arabicSecond: "وَتَبْسُطُ الْبَذْلَ بِوَعْدٍ مُنْجَزِ",
+                        translation: "Ia mendekatkan makna yang jauh (sulit) dengan lafaz yang ringkas, dan meluaskan pemberian ilmu dengan janji yang ditepati.",
+                        beginnerNote: "Alfiyyah dirancang agar kaidah yang rumit menjadi mudah dijangkau pemula lewat syair singkat.",
+                        ibnuAqilExplanation: "Sifat kitab Alfiyyah adalah ringkas lafaznya namun padat maknanya (mujaz).",
+                        nahwuAnalysis: "تُقَرِّبُ: Fi'il Mudhari' Marfu' | الْأَقْصَى: Maf'ul Bih Manshub dengan fathah muqaddarah.",
+                        shorofAnalysis: "مُوجَزِ: Isim Maf'ul dari أَوْجَزَ (meringkas).",
+                        balaghahAnalysis: "Thibaq (kontras indah) antara تُقَرِّبُ (mendekatkan) dan الْأَقْصَى (yang paling jauh).",
+                        examples: [{ arabic: "خَيْرُ الْكَلَامِ مَا قَلَّ وَدَلَّ", latin: "Khairul-kalami ma qalla wa dalla", meaning: "Sebaik-baik ucapan adalah yang ringkas namun jelas.", irab: "خَيْرُ: Mubtada' | مَا: Khabar." }]
+                    },
+                    {
+                        number: 5, arabicFirst: "وَتَقْتَضِي رِضًا بِغَيْرِ سُخْطِ", arabicSecond: "فَائِقَةً أَلْفِيَّةَ ابْنِ مُعْطِي",
+                        translation: "Dan ia menghendaki keridhaan tanpa kemurkaan, mengungguli Alfiyyah karya Imam Ibnu Mu'thi.",
+                        beginnerNote: "Sebelum Ibnu Malik, Imam Ibnu Mu'thi sudah menulis Alfiyyah. Ibnu Malik ingin menyempurnakannya dengan tetap rendah hati.",
+                        ibnuAqilExplanation: "Ibnu Malik menyebut karyanya lebih lengkap secara ilmiah, lalu segera memuji Ibnu Mu'thi di bait berikutnya sebagai bentuk tawadhu'.",
+                        nahwuAnalysis: "فَائِقَةً: Hal Manshub | أَلْفِيَّةَ: Maf'ul Bih bagi Isim Fa'il فَائِقَةً.",
+                        shorofAnalysis: "فَائِقَةً: Isim Fa'il muannats dari فَاقَ - يَفُوقُ (mengungguli).",
+                        balaghahAnalysis: "Thibaq antara رِضًا (ridha) dan سُخْطِ (murka).",
+                        examples: [{ arabic: "طَلَبُ الْعِلْمِ يَقْتَضِي الصَّبْرَ", latin: "Thalabul-'ilmi yaqtadhish-shabra", meaning: "Menuntut ilmu menuntut kesabaran.", irab: "الصَّبْرَ: Maf'ul Bih Manshub." }]
+                    },
+                    {
+                        number: 6, arabicFirst: "وَهُوَ بِسَبْقٍ حَائِزٌ تَفْضِيلَا", arabicSecond: "مُسْتَوْجِبٌ ثَنَائِيَ الْجَمِيلَا",
+                        translation: "Dan beliau (Ibnu Mu'thi) karena lebih dahulu (merintis) berhak meraih keutamaan, serta berhak mendapat pujianku yang indah.",
+                        beginnerNote: "Adab santri: selalu menghormati guru dan ulama terdahulu yang telah merintis jalan ilmu.",
+                        ibnuAqilExplanation: "Imam Ibnu Mu'thi memiliki keutamaan sebagai perintis (al-fadhl lil-mutaqaddim).",
+                        nahwuAnalysis: "هُوَ: Mubtada' | حَائِزٌ: Khabar pertama | مُسْتَوْجِبٌ: Khabar kedua.",
+                        shorofAnalysis: "حَائِزٌ: Isim Fa'il dari حَازَ - يَحُوزُ (meraih).",
+                        balaghahAnalysis: "Menunjukkan ketinggian akhlak ilmiah (Adabul 'Ulama).",
+                        examples: [{ arabic: "لِلْمُتَقَدِّمِ فَضْلُ السَّبْقِ", latin: "Lil-mutaqaddimi fadhlus-sabqi", meaning: "Bagi perintis ada keutamaan mendahului.", irab: "فَضْلُ: Mubtada' Mu'akhkhar." }]
+                    },
+                    {
+                        number: 7, arabicFirst: "وَاللَّهُ يَقْضِي بِهِبَاتٍ وَافِرَهْ", arabicSecond: "لِي وَلَهُ فِي دَرَجَاتِ الْآخِرَهْ",
+                        translation: "Dan semoga Allah menetapkan anugerah-anugerah yang melimpah, bagiku dan baginya pada derajat-derajat di akhirat.",
+                        beginnerNote: "Doa penutup mukadimah: memohon pahala akhirat bagi penulis dan ulama pendahulunya.",
+                        ibnuAqilExplanation: "Kalimat berita (يَقْضِي) di sini bermakna doa (Khabar bi ma'na Insya').",
+                        nahwuAnalysis: "اللَّهُ: Mubtada' | يَقْضِي: Jumlah Fi'liyah sebagai Khabar.",
+                        shorofAnalysis: "هِبَاتٍ: Jamak dari هِبَةٌ (pemberian), akar katanya وَهَبَ.",
+                        balaghahAnalysis: "Khabar bermakna Doa agar terasa penuh keyakinan akan dikabulkan Allah.",
+                        examples: [{ arabic: "اللَّهُ يَرْحَمُ عِبَادَهُ", latin: "Allahu yarhamu 'ibadahu", meaning: "Semoga Allah merahmati hamba-hamba-Nya.", irab: "عِبَادَهُ: Maf'ul Bih Manshub." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Apa tujuan Imam Ibnu Malik menggunakan Fi'il Mudhari' 'أَحْمَدُ' pada Bait 1?", options: ["Pujian hanya sekali di masa lalu", "Pujian terus-menerus diperbarui setiap saat", "Karena bentuk kata perintah", "Agar tidak perlu objek"], correctIndex: 1, explanation: "Fi'il Mudhari' menunjukkan tajaddud (pembaruan) dan istimrar (terus-menerus)." },
+                    { question: "Siapakah ulama perintis Alfiyyah yang dipuji oleh Ibnu Malik pada Bait 5–6?", options: ["Imam Sibawaih", "Imam Ibnu Mu'thi", "Imam Syafi'i", "Imam Al-Ghazali"], correctIndex: 1, explanation: "Imam Ibnu Mu'thi adalah ulama pertama yang menyusun Alfiyyah Nahwu sebelum Ibnu Malik." }
+                ]
+            },
+            {
+                id: "bab-2", number: 2, category: "dasar",
+                title: "Al-Kalam, Isim, Fi'il & Huruf", arabicTitle: "الْكَلَامُ وَمَا يَتَأَلَّفُ مِنْهُ", baitRange: "Bait 8 – 14",
+                summary: "Definisi Kalam, pembagian kata (Isim, Fi'il, Huruf), serta detektor/tanda-tanda masing-masing jenis kata.",
+                introForBeginners: "Semua kata dalam Al-Qur'an dan kitab kuning hanya terdiri dari 3 jenis: Isim (kata benda), Fi'il (kata kerja), dan Huruf (kata tugas). Bab ini memberi kita 'detektor' cepat untuk membedakan ketiganya!",
+                baits: [
+                    {
+                        number: 8, arabicFirst: "كَلَامُنَا لَفْظٌ مُفِيدٌ كَاسْتَقِمْ", arabicSecond: "وَاسْمٌ وَفِعْلٌ ثُمَّ حَرْفٌ الْكَلِمْ",
+                        translation: "Kalam menurut ahli Nahwu adalah lafaz yang memberi makna sempurna seperti 'Istaqim' (Istiqamahlah). Dan Kalim terbagi menjadi Isim, Fi'il, dan Huruf.",
+                        beginnerNote: "Kalam = kalimat yang sudah jelas maksudnya. 'Istaqim' hanya 1 kata tertulis tapi di dalamnya ada subjek 'Anta' (kamu).",
+                        ibnuAqilExplanation: "Syarat Kalam ada 4: Lafaz, Murakkab (tersusun), Mufid (sempurna maknanya), dan Bil-Wadh'i (berbahasa Arab).",
+                        nahwuAnalysis: "كَلَامُنَا: Mubtada' | لَفْظٌ: Khabar | مُفِيدٌ: Na'at.",
+                        shorofAnalysis: "اِسْتَقِمْ: Fi'il Amr dari اِسْتَقَامَ (wazan اِسْتَفْعَلَ).",
+                        balaghahAnalysis: "Ijaz Qashr: satu contoh kata yang merangkum Fi'il, Fa'il, dan nasihat istiqamah.",
+                        examples: [{ arabic: "الْعِلْمُ نُورٌ", latin: "Al-'ilmu nurun", meaning: "Ilmu itu cahaya.", irab: "الْعِلْمُ: Mubtada' | نُورٌ: Khabar." }]
+                    },
+                    {
+                        number: 10, arabicFirst: "بِالْجَرِّ وَالتَّنْوِينِ وَالنِّدَا وَأَلْ", arabicSecond: "وَمُسْنَدٍ لِلاسْمِ تَمْيِيزٌ حَصَلْ",
+                        translation: "Dengan Jar, Tanwin, Nida' (panggilan), Al (Alif Lam), dan Musnad Ilaih (disandari predikat), ciri pembeda Isim tercapai.",
+                        beginnerNote: "Jika sebuah kata bisa berharakat kasrah/jar, ditanwin, dipanggil 'Ya', diberi 'Al', atau jadi subjek, pasti ia adalah ISIM!",
+                        ibnuAqilExplanation: "Tanda ke-5 (Musnad Ilaih) sangat penting untuk membuktikan Isim Dhamir seperti أَنَا (saya) adalah Isim.",
+                        nahwuAnalysis: "تَمْيِيزٌ: Mubtada' Mu'akhkhar | حَصَلْ: Fi'il Madhi.",
+                        shorofAnalysis: "مُسْنَدٍ: Isim Maf'ul dari أَسْنَدَ (menyandarkan).",
+                        balaghahAnalysis: "Laff wa Nasyr: merangkum 5 detektor Isim dalam satu bait yang mudah dihafal.",
+                        examples: [{ arabic: "يَا طَالِبُ، اِقْرَأِ الْكِتَابَ", latin: "Ya thalibu, iqra'il-kitaba", meaning: "Wahai santri, bacalah kitab itu!", irab: "طَالِبُ: Munada (Isim) | الْكِتَابَ: Isim dengan Al." }]
+                    },
+                    {
+                        number: 11, arabicFirst: "بِتَا فَعَلْتَ وَأَتَتْ وَيَا افْعَلِي", arabicSecond: "وَنُونِ أَقْبِلَنَّ فِعْلٌ يَنْجَلِي",
+                        translation: "Dengan Ta' pada 'Fa'alta', Ta' sukun pada 'Atat', Ya' pada 'If'ali', dan Nun Taukid pada 'Aqbilanna', Fi'il menjadi jelas.",
+                        beginnerNote: "4 detektor Fi'il (kata kerja): Ta' Fa'il (تُ/تَ/تِ), Ta' Ta'nits (تْ), Ya' Mukhathabah (ي), dan Nun Taukid (نَّ).",
+                        ibnuAqilExplanation: "Ta' Fa'il & Ta' Ta'nits khusus Fi'il Madhi; Ya' Mukhathabah & Nun Taukid masuk pada Fi'il Mudhari' dan Amr.",
+                        nahwuAnalysis: "فِعْلٌ: Mubtada' | يَنْجَلِي: Fi'il Mudhari' sebagai Khabar.",
+                        shorofAnalysis: "أَقْبِلَنَّ: Fi'il Amr bersambung Nun Taukid Tsaqilah.",
+                        balaghahAnalysis: "Tamtsil: menyebut contoh langsung agar pemula melihat bentuk nyatanya.",
+                        examples: [{ arabic: "فَهِمْتُ الدَّرْسَ", latin: "Fahimtud-darsa", meaning: "Aku telah memahami pelajaran.", irab: "فَهِمْتُ: Fi'il Madhi + Ta' Fa'il." }]
+                    },
+                    {
+                        number: 12, arabicFirst: "سِوَاهُمَا الْحَرْفُ كَهَلْ وَفِي وَلَمْ", arabicSecond: "فِعْلٌ مُضَارِعٌ يَلِي لَمْ كَيَشَمّ",
+                        translation: "Selain Isim dan Fi'il adalah Huruf seperti Hal, Fi, dan Lam. Sedangkan Fi'il Mudhari' adalah fi'il yang mengiringi 'Lam'.",
+                        beginnerNote: "Huruf tandanya tidak menerima tanda Isim maupun Fi'il. Fi'il Mudhari' mudah dikenali karena bisa didahului 'لَمْ' (belum/tidak).",
+                        ibnuAqilExplanation: "Huruf ada yang Musytarak (هَلْ: masuk Isim & Fi'il) dan Mukhtash (فِي khusus Isim, لَمْ khusus Fi'il Mudhari').",
+                        nahwuAnalysis: "لَمْ: Huruf Nafi, Jazm, dan Qalb.",
+                        shorofAnalysis: "يَشَمّ: Fi'il Mudhari' dari fi'il mudha'af شَمَّ.",
+                        balaghahAnalysis: "Definisi Huruf dengan metode peniadaan (Salbiyyah) yang sangat ringkas.",
+                        examples: [{ arabic: "لَمْ يَحْضُرِ الْكَسْلَانُ", latin: "Lam yahdhuril-kaslanu", meaning: "Anak malas itu belum hadir.", irab: "يَحْضُرْ: Fi'il Mudhari' Majzum dengan Sukun." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Manakah yang termasuk 'Kalam' sempurna menurut Bait 8?", options: ["زَيْدٌ", "إِنْ قَامَ زَيْدٌ", "اِسْتَقِمْ", "فِي الْمَسْجِدِ"], correctIndex: 2, explanation: "'Istaqim' tersusun dari Fi'il Amr dan Dhamir Mustatir 'Anta' serta maknanya sempurna." },
+                    { question: "Apa detektor khusus untuk mengenali Fi'il Mudhari' pada Bait 12?", options: ["Bisa ditanwin", "Bisa didahului huruf لَمْ (Lam)", "Bisa diberi Alif Lam", "Selalu diakhiri Ta' sukun"], correctIndex: 1, explanation: "Fi'il Mudhari' selalu dapat didahului oleh amil jazm لَمْ." }
+                ]
+            },
+            {
+                id: "bab-3", number: 3, category: "irab",
+                title: "Al-Mu'rab wal-Mabni & Tanda I'rab", arabicTitle: "الْمُعْرَبُ وَالْمَبْنِيُّ", baitRange: "Bait 15 – 51",
+                summary: "Mengapa kata berubah akhirnya (Mu'rab) atau tetap (Mabni), serta tanda I'rab Asma'us Sittah, Mutsanna, Jamak, dan Af'alul Khamsah.",
+                introForBeginners: "Di sinilah jantung ilmu Nahwu! Kata yang berubah harakat akhirnya disebut Mu'rab, yang kebal perubahan disebut Mabni. Selain harakat (dhammah/fathah/kasrah), ada kata yang tanda I'rabnya memakai huruf (Wawu, Alif, Ya', Nun).",
+                baits: [
+                    {
+                        number: 15, arabicFirst: "وَالِاسْمُ مِنْهُ مُعْرَبٌ وَمَبْنِي", arabicSecond: "لِشَبَهٍ مِنَ الْحُرُوفِ مُدْنِي",
+                        translation: "Dan Isim itu sebagian Mu'rab dan sebagian Mabni karena adanya keserupaan yang dekat dengan Huruf.",
+                        beginnerNote: "Hukum asal Isim adalah Mu'rab (berubah). Ia jadi Mabni (tetap) hanya jika sifatnya mirip Huruf, seperti kata ganti (هُوَ) dan kata tunjuk (هَذَا).",
+                        ibnuAqilExplanation: "Ada 4 keserupaan dengan Huruf: Wadh'i (1–2 huruf), Ma'nawi (makna huruf), Isti'mali (seperti Isim Fi'il), dan Iftiqari (butuh kalimat penjelas seperti الَّذِي).",
+                        nahwuAnalysis: "الِاسْمُ: Mubtada' | مُعْرَبٌ وَمَبْنِي: Khabar.",
+                        shorofAnalysis: "مُعْرَبٌ dan مَبْنِيّ keduanya berbentuk Isim Maf'ul.",
+                        balaghahAnalysis: "Kata مُدْنِي menegaskan bahwa kemiripan harus kuat dan dekat.",
+                        examples: [{ arabic: "هَذَا كِتَابٌ مُفِيدٌ", latin: "Hadza kitabun mufidun", meaning: "Ini adalah kitab yang bermanfaat.", irab: "هَذَا: Mabni Sukun | كِتَابٌ: Mu'rab Marfu'." }]
+                    },
+                    {
+                        number: 25, arabicFirst: "وَارْفَعْ بِوَاوٍ وَانْصِبَنَّ بِالْأَلِفْ", arabicSecond: "وَاجْرُرْ بِيَاءٍ مَا مِنَ الْأَسْمَا أَصِفْ",
+                        translation: "Dan rafa'kanlah dengan Wawu, nashabkan dengan Alif, dan jarkan dengan Ya' pada Asma'us Sittah yang akan aku jelaskan.",
+                        beginnerNote: "6 Isim spesial (أَبٌ، أَخٌ، حَمٌ، فُو، ذُو، هَنٌ) jika disandarkan ke kata lain (mudhaf), tanda Rafa'-nya Wawu (أَبُوكَ), Nashab-nya Alif (أَبَاكَ), Jar-nya Ya' (أَبِيكَ).",
+                        ibnuAqilExplanation: "Syarat I'rab Asma'us Sittah dengan huruf: harus Mufrad, Mukabbar (bukan tashghir), Mudhaf, dan bukan mudhaf kepada Ya' Mutakallim.",
+                        nahwuAnalysis: "ارْفَعْ / انْصِبَنَّ / اجْرُرْ: Fi'il Amr sebagai instruksi kaidah.",
+                        shorofAnalysis: "انْصِبَنَّ bersambung dengan Nun Taukid Tsaqilah.",
+                        balaghahAnalysis: "Susunan sejajar (Muqabalah) yang sangat sistematis untuk dihafal.",
+                        examples: [{ arabic: "جَاءَ أَبُوكَ وَرَأَيْتُ أَخَاكَ", latin: "Ja'a abuka wa ra'aitu akhaka", meaning: "Ayahmu datang dan aku melihat saudaramu.", irab: "أَبُوكَ: Fa'il Marfu' dengan Wawu | أَخَاكَ: Maf'ul Bih Manshub dengan Alif." }]
+                    },
+                    {
+                        number: 32, arabicFirst: "بِالْأَلِفِ ارْفَعِ الْمُثَنَّى وَكِلَا", arabicSecond: "إِذَا بِمُضْمَرٍ مُضَافًا وُصِلَا",
+                        translation: "Dengan Alif, rafa'kanlah Isim Mutsanna (ganda) serta lafaz 'Kila' apabila disambung sebagai mudhaf kepada Dhamir.",
+                        beginnerNote: "Kata bermakna dua (Mutsanna) seperti مُسْلِمَانِ tanda Rafa'-nya Alif, sedangkan Nashab & Jar-nya memakai Ya' (مُسْلِمَيْنِ).",
+                        ibnuAqilExplanation: "Lafaz كِلَا dan كِلْتَا termasuk Mulhaq bil-Mutsanna dengan syarat harus mudhaf kepada Dhamir (seperti كِلَاهُمَا).",
+                        nahwuAnalysis: "الْمُثَنَّى: Maf'ul Bih Manshub dengan fathah muqaddarah.",
+                        shorofAnalysis: "الْمُثَنَّى: Isim Maf'ul dari ثَنَّى (menggandakan).",
+                        balaghahAnalysis: "Ringkas sekaligus menyertakan syarat pengecualian dalam satu bait.",
+                        examples: [{ arabic: "جَاءَ الطَّالِبَانِ كِلَاهُمَا", latin: "Ja'ath-thalibani kilahuma", meaning: "Kedua santri itu datang semuanya.", irab: "الطَّالِبَانِ: Fa'il Marfu' dengan Alif." }]
+                    },
+                    {
+                        number: 46, arabicFirst: "وَاجْعَلْ لِنَحْوِ يَفْعَلَانِ النُّونَا", arabicSecond: "رَفْعًا وَتَدْعِينَ وَتَسْأَلُونَا",
+                        translation: "Dan jadikanlah huruf Nun sebagai tanda Rafa' bagi fi'il semisal 'Yaf'alani', 'Tad'ina', dan 'Tas'aluna' (Af'alul Khamsah).",
+                        beginnerNote: "Fi'il Mudhari' yang diakhiri Alif (dua orang), Wawu (jamak), atau Ya' (perempuan) tanda Rafa'-nya tetap ada huruf Nun (يَكْتُبُونَ), dan jika Nashab/Jazm Nun-nya dibuang (لَمْ يَكْتُبُوا).",
+                        ibnuAqilExplanation: "Kelima bentuk ini disebut Al-Amtsilatul Khamsah (Af'alul Khamsah): يَفْعَلَانِ، تَفْعَلَانِ، يَفْعَلُونَ، تَفْعَلُونَ، تَفْعَلِينَ.",
+                        nahwuAnalysis: "النُّونَا: Maf'ul Bih pertama | رَفْعًا: Maf'ul Bih kedua.",
+                        shorofAnalysis: "تَدْعِينَ: Fi'il Mudhari' untuk Mukhathabah (kamu perempuan).",
+                        balaghahAnalysis: "Memberi contoh langsung dari 3 jenis dhamir (Alif, Ya', Wawu).",
+                        examples: [{ arabic: "الطُّلَّابُ يَكْتُبُونَ الدَّرْسَ", latin: "Ath-thullabu yaktubunad-darsa", meaning: "Para santri sedang menulis pelajaran.", irab: "يَكْتُبُونَ: Fi'il Mudhari' Marfu' dengan Tsubutun-Nun." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Apa tanda Nashab pada Asma'us Sittah seperti lafaz 'أَبَاكَ'?", options: ["Fathah", "Alif", "Wawu", "Ya'"], correctIndex: 1, explanation: "Asma'us Sittah dirafa'kan dengan Wawu, dinashabkan dengan Alif, dan dijarkan dengan Ya'." },
+                    { question: "Apa tanda Rafa' pada Af'alul Khamsah seperti 'يَكْتُبُونَ'?", options: ["Dhammah", "Wawu", "Tetapnya huruf Nun (Tsubutun-Nun)", "Alif"], correctIndex: 2, explanation: "Tanda Rafa' Af'alul Khamsah adalah Tsubutun-Nun (tetapnya Nun)." }
+                ]
+            },
+            {
+                id: "bab-4", number: 4, category: "irab",
+                title: "Nakirah, Ma'rifat & Dhamir", arabicTitle: "النَّكِرَةُ وَالْمَعْرِفَةُ", baitRange: "Bait 52 – 70",
+                summary: "Perbedaan kata benda umum (Nakirah) dan khusus (Ma'rifat), serta 6 jenis Ma'rifat dimulai dari Isim Dhamir.",
+                introForBeginners: "Dalam bahasa Arab, sangat penting membedakan benda yang masih umum (sebuah buku = كِتَابٌ / Nakirah) dengan benda yang sudah spesifik (buku itu = الْكِتَابُ / Ma'rifat). Ada 6 jenis Ma'rifat, yang paling tinggi tingkat kejelasannya adalah Dhamir (kata ganti).",
+                baits: [
+                    {
+                        number: 52, arabicFirst: "نَكِرَةٌ قَابِلُ أَلْ مُؤَثِّرَا", arabicSecond: "أَوْ وَاقِعٌ مَوْقِعَ مَا قَدْ ذُكِرَا",
+                        translation: "Nakirah adalah isim yang menerima Alif Lam yang memberi bekas ma'rifat, atau isim yang menempati posisi isim tersebut.",
+                        beginnerNote: "Ciri mudah Nakirah: bisa diberi 'ال' dan berubah maknanya jadi khusus (contoh: رَجُلٌ -> الرَّجُلُ). Atau kata seperti ذُو (pemilik) yang semakna dengan صَاحِبٌ.",
+                        ibnuAqilExplanation: "Alif Lam harus 'mu'atstsir' (memberi efek ma'rifat), sehingga nama orang seperti الْعَبَّاسُ tidak dianggap Nakirah karena Al-nya hanya tambahan.",
+                        nahwuAnalysis: "نَكِرَةٌ: Khabar Muqaddam | قَابِلُ: Mubtada' Mu'akhkhar.",
+                        shorofAnalysis: "قَابِلُ: Isim Fa'il dari قَبِلَ (menerima).",
+                        balaghahAnalysis: "Definisi logis yang sangat presisi (Jami' Mani').",
+                        examples: [{ arabic: "هَذَا رَجُلٌ صَالِحٌ", latin: "Hadza rajulun shalihun", meaning: "Ini adalah seorang laki-laki shalih.", irab: "رَجُلٌ: Isim Nakirah sebagai Khabar." }]
+                    },
+                    {
+                        number: 53, arabicFirst: "وَغَيْرُهُ مَعْرِفَةٌ كَهُمْ وَذِي", arabicSecond: "وَهِنْدَ وَابْنِي وَالْغُلَامِ وَالَّذِي",
+                        translation: "Dan selain Nakirah adalah Ma'rifat, seperti 'Hum' (Dhamir), 'Dzi' (Isyarah), 'Hindun' ('Alam), 'Ibni' (Mudhaf), 'Al-Ghulam' (Al), dan 'Alladzi' (Maushul).",
+                        beginnerNote: "Hafalkan 6 jenis Ma'rifat lewat bait ini: (1) Dhamir, (2) Isyarah, (3) Nama/'Alam, (4) Disandarkan ke Ma'rifat, (5) Ber-Alif Lam, (6) Isim Maushul.",
+                        ibnuAqilExplanation: "Ibnu Malik menghimpun seluruh 6 jenis Isim Ma'rifat hanya dalam satu syathr kedua melalui contoh nyata.",
+                        nahwuAnalysis: "غَيْرُهُ: Mubtada' | مَعْرِفَةٌ: Khabar.",
+                        shorofAnalysis: "مَعْرِفَةٌ: Mashdar dari عَرَفَ (mengetahui/mengenal).",
+                        balaghahAnalysis: "Ijaz bil-Tamtsil: merangkum 6 kategori besar dalam 6 kata contoh.",
+                        examples: [{ arabic: "هُمْ طُلَّابُ الْعِلْمِ", latin: "Hum thullabul-'ilmi", meaning: "Mereka adalah para penuntut ilmu.", irab: "هُمْ: Isim Dhamir Ma'rifat (Mubtada')." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Berapakah jumlah jenis Isim Ma'rifat yang dicontohkan Ibnu Malik pada Bait 53?", options: ["3 jenis", "4 jenis", "6 jenis", "10 jenis"], correctIndex: 2, explanation: "Ada 6 jenis: Dhamir, Isyarah, 'Alam, Mudhaf ila Ma'rifah, Alif Lam, dan Maushul." }
+                ]
+            },
+            {
+                id: "bab-5", number: 5, category: "irab",
+                title: "Al-'Alam, Isim Isyarah & Maushul", arabicTitle: "الْعَلَمُ وَالْإِشَارَةُ وَالْمَوْصُولُ", baitRange: "Bait 71 – 105",
+                summary: "Kaidah nama diri ('Alam), kata tunjuk (Isim Isyarah), dan kata sambung (Isim Maushul + Shilah).",
+                introForBeginners: "Bab ini membahas 3 saudara Ma'rifat yang sangat sering muncul di setiap halaman kitab kuning: Nama orang/tempat ('Alam), Kata Tunjuk (ini/itu), dan Kata Sambung ('yang' = الَّذِي / الَّتِي).",
+                baits: [
+                    {
+                        number: 71, arabicFirst: "اِسْمٌ يُعَيِّنُ الْمُسَمَّى مُطْلَقَا", arabicSecond: "عَلَمُهُ كَجَعْفَرٍ وَخِرْنِقَا",
+                        translation: "Isim yang menentukan sosok yang dinamai secara mutlak (tanpa butuh tambahan) adalah 'Alam (nama), seperti Ja'far dan Khirniq.",
+                        beginnerNote: "'Alam adalah nama diri (orang, kota, negara) yang langsung menunjuk objek tertentu tanpa perlu kata tunjuk atau Alif Lam.",
+                        ibnuAqilExplanation: "Kata 'Muthlaqa' membedakan 'Alam dari Dhamir (butuh konteks bicara) dan Isyarah (butuh isyarat tangan).",
+                        nahwuAnalysis: "اِسْمٌ: Mubtada' | عَلَمُهُ: Khabar.",
+                        shorofAnalysis: "الْمُسَمَّى: Isim Maf'ul dari سَمَّى (menamai).",
+                        balaghahAnalysis: "Menyebut contoh nama laki-laki (Ja'far) dan perempuan (Khirniq) sebagai keseimbangan.",
+                        examples: [{ arabic: "مَكَّةُ مَدِينَةٌ مُبَارَكَةٌ", latin: "Makkatu madinatun mubarakatun", meaning: "Makkah adalah kota yang diberkahi.", irab: "مَكَّةُ: Isim 'Alam (Mubtada')." }]
+                    },
+                    {
+                        number: 79, arabicFirst: "بِذَا لِمُفْرَدٍ مُذَكَّرٍ أَشِرْ", arabicSecond: "بِذِي وَذِهْ تِي تَا عَلَى الْأُنْثَى اقْتَصِرْ",
+                        translation: "Dengan lafaz 'Dza' tunjuklah tunggal laki-laki, dan dengan 'Dzi, Dzih, Ti, Ta' khususkanlah untuk tunggal perempuan.",
+                        beginnerNote: "Asal kata tunjuk 'هَذَا' sebenarnya adalah 'ذَا', sedangkan huruf 'هَا' di depannya adalah Ha' Tanbih (untuk menarik perhatian).",
+                        ibnuAqilExplanation: "Isim Isyarah untuk Mufrad Mudzakkar adalah ذَا, dan untuk Mufrad Muannats memiliki beberapa variasi seperti ذِي، تِي، تَا.",
+                        nahwuAnalysis: "أَشِرْ: Fi'il Amr dari أَشَارَ | اقْتَصِرْ: Fi'il Amr.",
+                        shorofAnalysis: "مُذَكَّرٍ: Isim Maf'ul dari ذَكَّرَ.",
+                        balaghahAnalysis: "Sangat padat: merangkum kata tunjuk laki-laki dan perempuan dalam 1 bait.",
+                        examples: [{ arabic: "هَذِهِ مَدْرَسَةٌ جَمِيلَةٌ", latin: "Hadzihi madrasatun jamilatun", meaning: "Ini adalah sekolah yang indah.", irab: "هَذِهِ: Isim Isyarah Mubtada'." }]
+                    },
+                    {
+                        number: 88, arabicFirst: "مَوْصُولُ الْأَسْمَاءِ الَّذِي الْأُنْثَى الَّتِي", arabicSecond: "وَالْيَا إِذَا مَا ثُنِّيَا لَا تُثْبِتِ",
+                        translation: "Isim Maushul adalah 'Alladzi' (laki-laki) dan perempuannya 'Allati'. Dan huruf Ya'-nya apabila digandakan jangan ditetapkan (buang Ya'-nya).",
+                        beginnerNote: "الَّذِي (yang - laki-laki) jika jadi dua menjadi اللَّذَانِ (Ya' dibuang lalu ditambah Alif Nun). Setiap Isim Maushul wajib punya kalimat penjelas (Shilah) di belakangnya.",
+                        ibnuAqilExplanation: "Isim Maushul selalu butuh Shilah (kalimat penjelas) dan 'A'id (dhamir yang kembali kepada Maushul).",
+                        nahwuAnalysis: "مَوْصُولُ: Mubtada' | الَّذِي: Khabar.",
+                        shorofAnalysis: "ثُنِّيَا: Fi'il Madhi Majhul dengan Alif Itsnain.",
+                        balaghahAnalysis: "Instruksi langsung (لَا تُثْبِتِ) memudahkan santri menghindari kesalahan ejaan.",
+                        examples: [{ arabic: "أُحِبُّ الَّذِي يَطْلُبُ الْعِلْمَ", latin: "Uhibbulladzi yathlubul-'ilma", meaning: "Aku mencintai orang yang menuntut ilmu.", irab: "الَّذِي: Maf'ul Bih | يَطْلُبُ الْعِلْمَ: Shilah Maushul." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Apakah fungsi huruf 'هَا' pada kata tunjuk 'هَذَا'?", options: ["Isim Isyarah asli", "Ha' Tanbih (untuk menarik perhatian)", "Huruf Jar", "Dhamir"], correctIndex: 1, explanation: "Isim Isyarah aslinya adalah ذَا, sedangkan هَا adalah huruf Tanbih." }
+                ]
+            },
+            {
+                id: "bab-6", number: 6, category: "irab",
+                title: "Al-Mu'arraf bi Adat At-Ta'rif (Alif Lam)", arabicTitle: "الْمُعَرَّفُ بِأَدَاةِ التَّعْرِيفِ", baitRange: "Bait 106 – 112",
+                summary: "Fungsi Alif Lam (ال) sebagai alat pema'rifat serta jenis-jenisnya (Al 'Ahdiyah, Al Jinsiyah, Al Zaidah).",
+                introForBeginners: "Huruf 'ال' (Al) di awal kata benda bahasa Arab mirip dengan 'the' dalam bahasa Inggris. Ia mengubah kata umum menjadi spesifik!",
+                baits: [
+                    {
+                        number: 106, arabicFirst: "أَلْ حَرْفُ تَعْرِيفٍ أَوِ اللَّامُ فَقَطْ", arabicSecond: "فَنَمَطٌ عَرَّفْتَ قُلْ فِيهِ النَّمَطْ",
+                        translation: "'Al' adalah huruf pema'rifat (menurut Al-Khalil) atau huruf Lam-nya saja (menurut Sibawaih). Maka kata 'Namathun' jika engkau ma'rifatkan katakanlah 'An-Namath'.",
+                        beginnerNote: "Cukup tambahkan 'ال' di depan kata benda nakirah (dan buang tanwinnya) maka ia langsung menjadi Ma'rifat!",
+                        ibnuAqilExplanation: "Terjadi perbedaan pendapat terkenal antara Imam Al-Khalil (Al keseluruhannya) dan muridnya Imam Sibawaih (Lam saja, Hamzahnya hanya Hamzah Washal).",
+                        nahwuAnalysis: "أَلْ: Mubtada' | حَرْفُ: Khabar.",
+                        shorofAnalysis: "عَرَّفْتَ: Fi'il Madhi dari عَرَّفَ (mema'rifatkan).",
+                        balaghahAnalysis: "Menyajikan khilaf ulama besar Nahwu secara ringkas dan netral.",
+                        examples: [{ arabic: "اِشْتَرَيْتُ كِتَابًا ثُمَّ قَرَأْتُ الْكِتَابَ", latin: "Isytaraitu kitaban tsumma qara'tul-kitaba", meaning: "Aku membeli sebuah buku lalu aku membaca buku itu.", irab: "الْكِتَابَ: Ma'rifat dengan Al 'Ahdiyah." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Jika sebuah Isim Nakirah diberi 'ال', apa yang wajib terjadi pada harakat akhirnya?", options: ["Wajib ditanwin", "Tanwinnya wajib dibuang", "Wajib disukun", "Wajib dikasrah"], correctIndex: 1, explanation: "Alif Lam dan Tanwin tidak pernah bisa berkumpul dalam satu kata (كِتَابٌ -> الْكِتَابُ)." }
+                ]
+            },
+            {
+                id: "bab-7", number: 7, category: "nawasikh",
+                title: "Al-Ibtida' (Mubtada' & Khabar)", arabicTitle: "الِابْتِدَاءُ", baitRange: "Bait 113 – 140",
+                summary: "Struktur dasar kalimat nominal (Jumlah Ismiyah), hukum rafa' keduanya, dan macam-macam Khabar.",
+                introForBeginners: "Kalimat yang dimulai dengan kata benda disebut Jumlah Ismiyah. Rumusnya: Mubtada' (Subjek, biasanya Ma'rifat) + Khabar (Predikat, biasanya Nakirah). Keduanya wajib dibaca Rafa'!",
+                baits: [
+                    {
+                        number: 113, arabicFirst: "مُبْتَدَأٌ زَيْدٌ وَعَاذِرٌ خَبَرْ", arabicSecond: "إِنْ قُلْتَ زَيْدٌ عَاذِرٌ مَنِ اعْتَذَرْ",
+                        translation: "Zaid adalah Mubtada' dan 'Adzirun adalah Khabar, jika engkau berkata: 'Zaidun 'adzirun mani'tadzar' (Zaid pemaaf bagi orang yang meminta maaf).",
+                        beginnerNote: "Pola paling dasar dalam bahasa Arab: Subjek (زَيْدٌ) + Predikat (عَاذِرٌ). Keduanya berharakat dhammah (Rafa').",
+                        ibnuAqilExplanation: "Mubtada' ada dua: yang punya Khabar (seperti bait ini) dan yang punya Fa'il Sadda Masaddal-Khabar.",
+                        nahwuAnalysis: "زَيْدٌ: Mubtada' Marfu' | عَاذِرٌ: Khabar Marfu'.",
+                        shorofAnalysis: "عَاذِرٌ: Isim Fa'il dari عَذَرَ (memaafkan).",
+                        balaghahAnalysis: "Mengandung pesan moral mulia: anjuran mudah memaafkan.",
+                        examples: [{ arabic: "اللَّهُ غَفُورٌ رَحِيمٌ", latin: "Allahu ghafurun rahimun", meaning: "Allah Maha Pengampun lagi Maha Penyayang.", irab: "اللَّهُ: Mubtada' | غَفُورٌ: Khabar 1 | رَحِيمٌ: Khabar 2." }]
+                    },
+                    {
+                        number: 118, arabicFirst: "وَالْخَبَرُ الْجُزْءُ الْمُتِمُّ الْفَائِدَهْ", arabicSecond: "كَاللَّهُ بَرٌّ وَالْأَيَادِي شَاهِدَهْ",
+                        translation: "Khabar adalah bagian yang menyempurnakan faedah kalimat, seperti: 'Allahu barrun wal-ayadi syahidah' (Allah Maha Baik dan nikmat-nikmat-Nya menjadi saksi).",
+                        beginnerNote: "Khabar adalah 'berita' yang membuat kalimat jadi lengkap. Tanpa Khabar, pendengar akan bertanya: 'Ada apa dengan Mubtada'?'",
+                        ibnuAqilExplanation: "Khabar dapat berupa Mufrad (satu kata), Jumlah (kalimat), atau Syibhul Jumlah (Jar-Majrur / Zharaf).",
+                        nahwuAnalysis: "الْخَبَرُ: Mubtada' | الْجُزْءُ: Khabar | الْمُتِمُّ: Na'at.",
+                        shorofAnalysis: "شَاهِدَهْ: Isim Fa'il muannats dari شَهِدَ (menyaksikan).",
+                        balaghahAnalysis: "Majaz Mursal: الأيادي (tangan-tangan) bermakna nikmat dan karunia Allah.",
+                        examples: [{ arabic: "الطَّالِبُ فِي الْمَسْجِدِ", latin: "Ath-thalibu fil-masjidi", meaning: "Santri itu berada di dalam masjid.", irab: "الطَّالِبُ: Mubtada' | فِي الْمَسْجِدِ: Khabar Syibhul Jumlah." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Apa hukum I'rab asal dari Mubtada' dan Khabar?", options: ["Keduanya Manshub", "Keduanya Majrur", "Keduanya Marfu'", "Keduanya Majzum"], correctIndex: 2, explanation: "Mubtada' dan Khabar keduanya wajib dibaca Rafa' (Marfu')." }
+                ]
+            },
+            {
+                id: "bab-8", number: 8, category: "nawasikh",
+                title: "Kaana wa Akhwatuha (Amil Nawasikh I)", arabicTitle: "كَانَ وَأَخَوَاتُهَا", baitRange: "Bait 141 – 160",
+                summary: "13 Fi'il Naqish yang merafa'kan Mubtada' (Isim Kaana) dan menashabkan Khabar (Khabar Kaana).",
+                introForBeginners: "Jika Mubtada' dan Khabar kemasukan 'كَانَ' (atau saudaranya seperti أَصْبَحَ، لَيْسَ، صَارَ), maka Mubtada' tetap Rafa', tetapi Khabar-nya berubah menjadi NASHAB (fathah)!",
+                baits: [
+                    {
+                        number: 141, arabicFirst: "تَرْفَعُ كَانَ الْمُبْتَدَا اسْمًا وَالْخَبَرْ", arabicSecond: "تَنْصِبُهُ كَكَانَ سَيِّدًا عُمَرْ",
+                        translation: "Kaana merafa'kan Mubtada' sebagai Isim-nya dan menashabkan Khabar-nya, seperti: 'Kaana sayyidan Umar' (Umar adalah seorang pemimpin).",
+                        beginnerNote: "Rumus Kaana: Rafa'kan Isim, Nashabkan Khabar. Contoh: كَانَ اللَّهُ عَلِيمًا.",
+                        ibnuAqilExplanation: "Seluruh Kaana wa Akhwatuha adalah Fi'il (bukan Huruf). Khabar Kaana boleh didahulukan atas Isim Kaana seperti pada contoh bait ini.",
+                        nahwuAnalysis: "كَانَ: Fi'il Madhi Naqish | سَيِّدًا: Khabar Kaana Muqaddam (Manshub) | عُمَرْ: Isim Kaana Mu'akhkhar (Marfu').",
+                        shorofAnalysis: "كَانَ: Fi'il Ajwaf Wawi (asalnya كَوَنَ).",
+                        balaghahAnalysis: "Mendahulukan سَيِّدًا untuk menonjolkan sifat kepemimpinan Sayyidina Umar RA.",
+                        examples: [{ arabic: "أَصْبَحَ الْجَوُّ بَارِدًا", latin: "Ashbahal-jawwu baridan", meaning: "Di waktu pagi cuaca menjadi dingin.", irab: "الْجَوُّ: Isim Ashbaha Marfu' | بَارِدًا: Khabar Ashbaha Manshub." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Pada kalimat 'لَيْسَ الْكَسَلُ نَافِعًا', apa kedudukan kata 'نَافِعًا'?", options: ["Isim Laisa Marfu'", "Khabar Laisa Manshub", "Fa'il", "Mubtada'"], correctIndex: 1, explanation: "Laisa adalah saudara Kaana; ia merafa'kan Isim (الْكَسَلُ) dan menashabkan Khabar (نَافِعًا)." }
+                ]
+            },
+            {
+                id: "bab-9", number: 9, category: "nawasikh",
+                title: "Inna wa Akhwatuha (Amil Nawasikh II)", arabicTitle: "إِنَّ وَأَخَوَاتُهَا", baitRange: "Bait 174 – 200",
+                summary: "6 Huruf yang beramal kebalikan dari Kaana: menashabkan Isim dan merafa'kan Khabar.",
+                introForBeginners: "Jika Kaana merafa'kan Isim dan menashabkan Khabar, maka 'إِنَّ' (sesungguhnya) dan 5 saudaranya (أَنَّ، كَأَنَّ، لَكِنَّ، لَيْتَ، لَعَلَّ) bekerja KEBALIKANNYA: menashabkan Isim (fathah) dan merafa'kan Khabar (dhammah)!",
+                baits: [
+                    {
+                        number: 174, arabicFirst: "لِإِنَّ أَنَّ لَيْتَ لَكِنَّ لَعَلّ", arabicSecond: "كَأَنَّ عَكْسُ مَا لِكَانَ مِنْ عَمَلْ",
+                        translation: "Bagi Inna, Anna, Laita, Lakinna, La'alla, dan Ka'anna berlaku kebalikan dari amal yang dimiliki Kaana.",
+                        beginnerNote: "Rumus Inna: Nashabkan Isim, Rafa'kan Khabar! Contoh: إِنَّ اللَّهَ غَفُورٌ (Sesungguhnya Allah Maha Pengampun).",
+                        ibnuAqilExplanation: "Keenam kata ini adalah Huruf Musyabbahah bil-Fi'li (huruf yang menyerupai fi'il). Inna & Anna untuk penegasan (Taukid), Ka'anna untuk penyerupaan, Lakinna untuk istidrak, Laita untuk angan-angan, La'alla untuk harapan.",
+                        nahwuAnalysis: "عَكْسُ: Mubtada' Mu'akhkhar | لِإِنَّ...: Khabar Muqaddam.",
+                        shorofAnalysis: "Keenamnya adalah Huruf Mabni Fathah.",
+                        balaghahAnalysis: "Perbandingan langsung (عَكْسُ مَا لِكَانَ) membuat pelajar langsung hafal rumusnya tanpa mengulang.",
+                        examples: [{ arabic: "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", latin: "Innallaha ma'ash-shabirin", meaning: "Sesungguhnya Allah bersama orang-orang yang sabar.", irab: "اللَّهَ: Isim Inna Manshub | مَعَ الصَّابِرِينَ: Khabar Inna." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Manakah bacaan yang benar setelah kemasukan 'إِنَّ'?", options: ["إِنَّ زَيْدٌ قَائِمًا", "إِنَّ زَيْدًا قَائِمٌ", "إِنَّ زَيْدٍ قَائِمٌ", "إِنَّ زَيْدًا قَائِمًا"], correctIndex: 1, explanation: "Inna menashabkan Isim (زَيْدًا) dan merafa'kan Khabar (قَائِمٌ)." }
+                ]
+            },
+            {
+                id: "bab-10", number: 10, category: "nawasikh",
+                title: "Zhanna wa Akhwatuha (Amil Nawasikh III)", arabicTitle: "ظَنَّ وَأَخَوَاتُهَا", baitRange: "Bait 201 – 224",
+                summary: "Fi'il-fi'il hati (Af'alul Qulub) dan perubahan (Tahwil) yang menashabkan Mubtada' & Khabar sekaligus sebagai dua Maf'ul.",
+                introForBeginners: "Berbeda dengan Kaana dan Inna, kelompok 'ظَنَّ' (mengira) dan 'عَلِمَ' (mengetahui) langsung menashabkan KEDUANYA: Mubtada' jadi Maf'ul 1 (fathah) dan Khabar jadi Maf'ul 2 (fathah)!",
+                baits: [
+                    {
+                        number: 214, arabicFirst: "اِنْصِبْ بِفِعْلِ الْقَلْبِ جُزْأَيِ ابْتِدَا", arabicSecond: "أَعْنِي رَأَى خَالَ عَلِمْتُ وَجَدَا",
+                        translation: "Nashabkanlah dengan Fi'il Qalb (kata kerja hati) kedua bagian Mubtada' & Khabar, yaitu: Ra'a (meyakini), Khala (mengira), 'Alima (mengetahui), dan Wajada (mendapati).",
+                        beginnerNote: "Contoh mudah: زَيْدٌ عَالِمٌ (Zaid orang alim) -> kemasukan ظَنَنْتُ menjadi ظَنَنْتُ زَيْدًا عَالِمًا (Aku mengira Zaid orang alim).",
+                        ibnuAqilExplanation: "Af'alul Qulub terbagi dua: makna Yaqin (عَلِمَ، رَأَى، وَجَدَ) dan makna Rujhan/Dugaan (ظَنَّ، خَالَ، حَسِبَ).",
+                        nahwuAnalysis: "جُزْأَيِ: Maf'ul Bih Manshub dengan Ya' karena Mutsanna.",
+                        shorofAnalysis: "اِنْصِبْ: Fi'il Amr dari نَصَبَ - يَنْصِبُ.",
+                        balaghahAnalysis: "Pengelompokan semantik (Fi'il Qalb) memudahkan pemahaman makna psikologis kata kerja.",
+                        examples: [{ arabic: "عَلِمْتُ الْعِلْمَ نَافِعًا", latin: "'Alimtul-'ilma nafi'an", meaning: "Aku mengetahui bahwa ilmu itu bermanfaat.", irab: "الْعِلْمَ: Maf'ul 1 Manshub | نَافِعًا: Maf'ul 2 Manshub." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Apa pengaruh 'ظَنَنْتُ' ketika masuk pada kalimat 'زَيْدٌ قَائِمٌ'?", options: ["Merafa'kan keduanya", "Menashabkan keduanya menjadi ظَنَنْتُ زَيْدًا قَائِمًا", "Menjarkan keduanya", "Tidak berubah"], correctIndex: 1, explanation: "Zhanna wa Akhwatuha menashabkan Mubtada' dan Khabar sekaligus sebagai dua Maf'ul Bih." }
+                ]
+            },
+            {
+                id: "bab-11", number: 11, category: "nawasikh",
+                title: "Al-Fa'il (Pelaku Pekerjaan)", arabicTitle: "بَابُ الْفَاعِلِ", baitRange: "Bait 225 – 245",
+                summary: "Struktur kalimat verbal (Jumlah Fi'liyah), hukum wajib rafa' bagi pelaku, dan posisinya setelah Fi'il.",
+                introForBeginners: "Jika kalimat diawali kata kerja (Fi'il), maka pelakunya disebut Fa'il. Ingat 2 hukum emas Fa'il: (1) Wajib dibaca RAFA', dan (2) Wajib terletak SETELAH Fi'il-nya!",
+                baits: [
+                    {
+                        number: 225, arabicFirst: "الْفَاعِلُ الَّذِي كَمَرْفُوعَيْ أَتَى", arabicSecond: "زَيْدٌ مُنِيرًا وَجْهُهُ نِعْمَ الْفَتَى",
+                        translation: "Fa'il adalah isim marfu' seperti dua lafaz marfu' pada contoh: 'Ata Zaidun muniran wajhuhu ni'mal-fata' (Zaid datang bersinar wajahnya; sebaik-baik pemuda).",
+                        beginnerNote: "Pelaku pekerjaan bisa disandarkan pada Fi'il biasa (أَتَى زَيْدٌ), Isim Sifat (مُنِيرًا وَجْهُهُ), maupun Fi'il Jamid (نِعْمَ الْفَتَى).",
+                        ibnuAqilExplanation: "Fa'il wajib jatuh setelah Fi'il. Jika diletakkan di depan (زَيْدٌ أَتَى), maka Zaid bukan lagi Fa'il melainkan Mubtada'.",
+                        nahwuAnalysis: "زَيْدٌ: Fa'il dari أَتَى | وَجْهُهُ: Fa'il dari مُنِيرًا | الْفَتَى: Fa'il dari نِعْمَ.",
+                        shorofAnalysis: "مُنِيرًا: Isim Fa'il dari أَنَارَ - يُنِيرُ (bersinar).",
+                        balaghahAnalysis: "Ijaz Jami': 3 jenis Fa'il terangkum dalam satu kalimat pujian yang indah.",
+                        examples: [{ arabic: "فَازَ الْمُؤْمِنُونَ", latin: "Fazal-mu'minuna", meaning: "Orang-orang beriman telah menang.", irab: "الْمُؤْمِنُونَ: Fa'il Marfu' dengan Wawu." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Jika pelaku diletakkan SEBELUM Fi'il (زَيْدٌ قَامَ), apa kedudukan 'زَيْدٌ'?", options: ["Tetap Fa'il", "Berubah menjadi Mubtada'", "Maf'ul Bih", "Hal"], correctIndex: 1, explanation: "Fa'il wajib setelah Fi'il. Jika di depan Fi'il, ia menjadi Mubtada'." }
+                ]
+            },
+            {
+                id: "bab-12", number: 12, category: "nawasikh",
+                title: "Na'ibul Fa'il (Kalimat Pasif / Majhul)", arabicTitle: "النَّائِبُ عَنِ الْفَاعِلِ", baitRange: "Bait 246 – 260",
+                summary: "Cara mengubah kalimat aktif menjadi pasif (di-...) dan mengangkat objek menjadi Na'ibul Fa'il (Rafa').",
+                introForBeginners: "Bagaimana cara mengatakan 'Buku itu DIBACA' tanpa menyebut siapa yang membaca? Buang pelakunya, ubah harakat kata kerjanya (قَرَأَ -> قُرِئَ), lalu angkat objeknya jadi dibaca RAFA' (الْكِتَابُ)!",
+                baits: [
+                    {
+                        number: 246, arabicFirst: "يَنُوبُ مَفْعُولٌ بِهِ عَنْ فَاعِلِ", arabicSecond: "فِيمَا لَهُ كَنِيلَ خَيْرُ نَائِلِ",
+                        translation: "Maf'ul Bih menggantikan posisi Fa'il dalam seluruh hukumnya (seperti wajib rafa'), contoh: 'Nila khairu na'ilin' (Telah diraih sebaik-baik pemberian).",
+                        beginnerNote: "Asalnya: نَالَ زَيْدٌ خَيْرَ نَائِلٍ (Zaid meraih pemberian terbaik). Ketika Zaid dibuang, خَيْرَ naik pangkat jadi Marfu' (خَيْرُ) sebagai Na'ibul Fa'il.",
+                        ibnuAqilExplanation: "Untuk membuat Fi'il Majhul: pada Fi'il Madhi dhammahkan awal dan kasrahkan sebelum akhir (كُتِبَ); pada Mudhari' dhammahkan awal dan fathahkan sebelum akhir (يُكْتَبُ).",
+                        nahwuAnalysis: "نِيلَ: Fi'il Madhi Majhul | خَيْرُ: Na'ibul Fa'il Marfu'.",
+                        shorofAnalysis: "نِيلَ: bentuk Majhul dari fi'il ajwaf نَالَ - يَنَالُ.",
+                        balaghahAnalysis: "Pembuangan Fa'il (Hadzful Fa'il) bertujuan memfokuskan perhatian pada objek yang diraih.",
+                        examples: [{ arabic: "كُتِبَ الدَّرْسُ", latin: "Kutibad-darsu", meaning: "Pelajaran itu telah ditulis.", irab: "كُتِبَ: Fi'il Madhi Majhul | الدَّرْسُ: Na'ibul Fa'il Marfu'." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Ubahlah kalimat aktif 'كَتَبَ زَيْدٌ الدَّرْسَ' menjadi kalimat pasif yang benar!", options: ["كُتِبَ الدَّرْسَ", "كُتِبَ الدَّرْسُ", "كَتَبَ الدَّرْسُ", "يَكْتُبُ الدَّرْسُ"], correctIndex: 1, explanation: "Fi'il diubah jadi Majhul (كُتِبَ) dan objek diangkat jadi Na'ibul Fa'il Marfu' (الدَّرْسُ)." }
+                ]
+            },
+            {
+                id: "bab-13", number: 13, category: "manshubat",
+                title: "Al-Maf'ul Bih & Maf'ul Muthlaq", arabicTitle: "الْمَفْعُولُ بِهِ وَالْمَفْعُولُ الْمُطْلَقُ", baitRange: "Bait 278 – 300",
+                summary: "Objek penderita (Maf'ul Bih) serta Mashdar penguat kata kerja (Maf'ul Muthlaq).",
+                introForBeginners: "Maf'ul Bih adalah objek langsung (Saya membaca BUKU). Sedangkan Maf'ul Muthlaq adalah kata benda dari akar kata kerja itu sendiri untuk menguatkan makna (Saya memukul dengan pukulan yang BENAR-BENAR KERAS).",
+                baits: [
+                    {
+                        number: 285, arabicFirst: "الْمَصْدَرُ اسْمُ مَا سِوَى الزَّمَانِ مِنْ", arabicSecond: "مَدْلُولَيِ الْفِعْلِ كَأَمْنٍ مِنْ أَمِنْ",
+                        translation: "Mashdar adalah isim yang menunjukkan selain waktu dari dua makna fi'il (yakni perbuatannya saja), seperti 'Amnun' dari 'Amina'.",
+                        beginnerNote: "Fi'il mengandung 2 hal: Perbuatan + Waktu. Mashdar hanya mengandung Perbuatannya saja tanpa waktu. Jika dipasang setelah fi'ilnya dengan harakat fathah, ia jadi Maf'ul Muthlaq!",
+                        ibnuAqilExplanation: "Maf'ul Muthlaq berfungsi untuk: (1) Taukid/Penguat (ضَرَبْتُ ضَرْبًا), (2) Menjelaskan jenis (سِرْتُ سَيْرَ زَيْدٍ), dan (3) Menjelaskan bilangan (ضَرَبْتُ ضَرْبَتَيْنِ).",
+                        nahwuAnalysis: "الْمَصْدَرُ: Mubtada' | اسْمُ: Khabar.",
+                        shorofAnalysis: "أَمْنٍ: Mashdar dari أَمِنَ - يَأْمَنُ (aman).",
+                        balaghahAnalysis: "Maf'ul Muthlaq memberikan efek penegasan emosional yang kuat dalam Al-Qur'an, seperti وَكَلَّمَ اللَّهُ مُوسَى تَكْلِيمًا.",
+                        examples: [{ arabic: "فَهِمْتُ الدَّرْسَ فَهْمًا جَيِّدًا", latin: "Fahimtud-darsa fahman jayyidan", meaning: "Aku memahami pelajaran dengan pemahaman yang baik.", irab: "الدَّرْسَ: Maf'ul Bih | فَهْمًا: Maf'ul Muthlaq Manshub." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Pada kalimat 'وَكَلَّمَ اللَّهُ مُوسَى تَكْلِيمًا', kata 'تَكْلِيمًا' berkedudukan sebagai?", options: ["Fa'il", "Maf'ul Muthlaq (Penguat)", "Mubtada'", "Mudhaf Ilaih"], correctIndex: 1, explanation: "تَكْلِيمًا adalah Mashdar dari كَلَّمَ yang dibaca Manshub sebagai Maf'ul Muthlaq." }
+                ]
+            },
+            {
+                id: "bab-14", number: 14, category: "manshubat",
+                title: "Maf'ul Lahu & Maf'ul Fih (Zharaf)", arabicTitle: "الْمَفْعُولُ لَهُ وَالْمَفْعُولُ فِيهِ", baitRange: "Bait 301 – 320",
+                summary: "Keterangan alasan/tujuan perbuatan (Maf'ul Lahu) dan keterangan waktu/tempat (Zharaf Zaman & Makan).",
+                introForBeginners: "Maf'ul Lahu menjawab pertanyaan 'MENGAPA?' (Aku belajar KARENA mencari ilmu). Sedangkan Maf'ul Fih (Zharaf) menjawab 'KAPAN?' atau 'DI MANA?' (Aku belajar DI PAGI HARI / DI DEPAN kelas). Keduanya dibaca NASHAB!",
+                baits: [
+                    {
+                        number: 301, arabicFirst: "يُنْصَبُ مَفْعُولًا لَهُ الْمَصْدَرُ إِنْ", arabicSecond: "أَبَانَ تَعْلِيلًا كَجُدْ شُكْرًا وَدِنْ",
+                        translation: "Mashdar dibaca nashab sebagai Maf'ul Lahu apabila menjelaskan alasan perbuatan, seperti: 'Jud syukran' (Dermawanlah karena bersyukur).",
+                        beginnerNote: "Ciri Maf'ul Lahu: berbentuk Mashdar hati (seperti syukur, takut, cinta) yang menjelaskan alasan dilakukannya pekerjaan.",
+                        ibnuAqilExplanation: "Syarat Maf'ul Lahu: Mashdar, menjelaskan sebab (Ta'lil), serta bersatu waktu dan pelakunya dengan Fi'il.",
+                        nahwuAnalysis: "شُكْرًا: Maf'ul Lahu Manshub dengan fathah.",
+                        shorofAnalysis: "جُدْ: Fi'il Amr dari جَادَ - يَجُودُ (dermawan).",
+                        balaghahAnalysis: "Contoh جُدْ شُكْرًا mengajarkan bahwa kedermawanan adalah wujud nyata rasa syukur.",
+                        examples: [{ arabic: "قُمْتُ إِكْرَامًا لِلْأُسْتَاذِ", latin: "Qumtu ikraman lil-ustadzi", meaning: "Aku berdiri karena memuliakan Ustad.", irab: "إِكْرَامًا: Maf'ul Lahu Manshub." }]
+                    },
+                    {
+                        number: 305, arabicFirst: "الظَّرْفُ وَقْتٌ أَوْ مَكَانٌ ضُمِّنَا", arabicSecond: "فِي بِاطِّرَادٍ كَهُنَا امْكُثْ أَزْمُنَا",
+                        translation: "Zharaf adalah keterangan waktu atau tempat yang mengandung makna 'Fi' (di/pada) secara konsisten, seperti: 'Huna umkuts azmuna' (Tinggallah di sini beberapa masa).",
+                        beginnerNote: "Zharaf = kata keterangan waktu (يَوْمًا، لَيْلًا، صَبَاحًا) atau tempat (أَمَامَ، خَلْفَ، هُنَا) yang menyimpan arti 'di/pada' dan dibaca Fathah (Nashab).",
+                        ibnuAqilExplanation: "Jika kata waktu/tempat tidak mengandung makna 'فِي' (misalnya يَوْمُ الْجُمُعَةِ مُبَارَكٌ), maka ia bukan Zharaf melainkan Mubtada'.",
+                        nahwuAnalysis: "هُنَا: Zharaf Makan Mabni Sukun | أَزْمُنَا: Zharaf Zaman Manshub.",
+                        shorofAnalysis: "أَزْمُنَا: Jamak Taksir dari زَمَنٌ (waktu/masa).",
+                        balaghahAnalysis: "Menghimpun Zharaf Makan (هُنَا) dan Zharaf Zaman (أَزْمُنَا) dalam satu contoh singkat.",
+                        examples: [{ arabic: "صُمْتُ يَوْمَ الْخَمِيسِ", latin: "Shumtu yaumal-khamisi", meaning: "Aku berpuasa pada hari Kamis.", irab: "يَوْمَ: Zharaf Zaman Manshub." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Kata 'إِكْرَامًا' pada kalimat 'قُمْتُ إِكْرَامًا لِلْأُسْتَاذِ' adalah contoh dari?", options: ["Zharaf Makan", "Maf'ul Lahu (Alasan)", "Fa'il", "Na'at"], correctIndex: 1, explanation: "إِكْرَامًا menjelaskan alasan/sebab berdiri, sehingga disebut Maf'ul Lahu." }
+                ]
+            },
+            {
+                id: "bab-15", number: 15, category: "manshubat",
+                title: "Al-Istitsna', Al-Hal & At-Tamyiz", arabicTitle: "الِاسْتِثْنَاءُ وَالْحَالُ وَالتَّمْيِيزُ", baitRange: "Bait 321 – 365",
+                summary: "Pengecualian (إِلَّا), keterangan keadaan pelaku/objek (Hal), dan penjelas kesamaran ukuran/zat (Tamyiz).",
+                introForBeginners: "Tiga pelengkap kalimat yang semuanya berhukum NASHAB: (1) Istitsna' = pengecualian ('kecuali'), (2) Hal = keadaan ('sambil/dalam keadaan'), (3) Tamyiz = penjelas kesamaran ('20... apa? 20 BUKU').",
+                baits: [
+                    {
+                        number: 335, arabicFirst: "الْحَالُ وَصْفٌ فَضْلَةٌ مُنْتَصِبُ", arabicSecond: "مُفْهِمُ فِي حَالٍ كَفَرْدًا أَذْهَبُ",
+                        translation: "Hal adalah sifat tambahan (bukan inti kalimat) yang dibaca nashab dan memberi makna 'dalam keadaan', seperti: 'Fardan adzhabu' (Aku pergi dalam keadaan sendirian).",
+                        beginnerNote: "Ciri Hal: berupa kata sifat (Nakirah), dibaca Fathah (Nashab), dan menjawab pertanyaan 'BAGAIMANA keadaannya?'.",
+                        ibnuAqilExplanation: "Hal umumnya berbentuk Isim Musytaq (sifat seperti رَاكِبًا، ضَاحِكًا) dan Nakirah, sedangkan Shahibul Hal (yang dijelaskan) umumnya Ma'rifat.",
+                        nahwuAnalysis: "فَرْدًا: Hal Muqaddam Manshub | أَذْهَبُ: Fi'il Mudhari' + Fa'il Ana.",
+                        shorofAnalysis: "مُنْتَصِبُ: Isim Fa'il dari اِنْتَصَبَ (terbaca nashab).",
+                        balaghahAnalysis: "Menunjukkan kebolehan mendahulukan Hal atas Fi'il-nya.",
+                        examples: [{ arabic: "جَاءَ زَيْدٌ رَاكِبًا", latin: "Ja'a Zaidun rakiban", meaning: "Zaid datang dalam keadaan berkendara.", irab: "رَاكِبًا: Hal Manshub." }]
+                    },
+                    {
+                        number: 356, arabicFirst: "اِسْمٌ بِمَعْنَى مِنْ مُبِينٌ نَكِرَهْ", arabicSecond: "يُنْصَبُ تَمْيِيزًا بِمَا قَدْ فَسَّرَهْ",
+                        translation: "Isim Nakirah yang mengandung makna 'Min' (dari/berupa) yang menjelaskan kesamaran dibaca nashab sebagai Tamyiz.",
+                        beginnerNote: "Jika ada kata yang masih samar (misal: 'Aku punya 20...' atau 'Zaid lebih baik...'), kata penjelas di belakangnya yang dibaca fathah disebut Tamyiz!",
+                        ibnuAqilExplanation: "Tamyiz menghilangkan kesamaran zat (seperti عِشْرُونَ دِرْهَمًا) atau kesamaran nisbah/kalimat (seperti طَابَ زَيْدٌ نَفْسًا).",
+                        nahwuAnalysis: "اِسْمٌ: Mubtada' | يُنْصَبُ: Khabar.",
+                        shorofAnalysis: "مُبِينٌ: Isim Fa'il dari أَبَانَ (menjelaskan).",
+                        balaghahAnalysis: "Tamyiz sangat banyak dipakai dalam Al-Qur'an untuk keindahan rincian makna.",
+                        examples: [{ arabic: "اِشْتَرَيْتُ عِشْرِينَ كِتَابًا", latin: "Isytaraitu 'isyrina kitaban", meaning: "Aku membeli dua puluh kitab.", irab: "كِتَابًا: Tamyiz Manshub dengan fathah." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Kata 'كِتَابًا' pada 'اِشْتَرَيْتُ عِشْرِينَ كِتَابًا' berkedudukan sebagai?", options: ["Hal", "Tamyiz (Penjelas bilangan)", "Mubtada'", "Na'at"], correctIndex: 1, explanation: "كِتَابًا menjelaskan kesamaran angka 20, sehingga disebut Tamyiz." }
+                ]
+            },
+            {
+                id: "bab-16", number: 16, category: "manshubat",
+                title: "Huruf Al-Jar & Al-Idhafah", arabicTitle: "حُرُوفُ الْجَرِّ وَالْإِضَافَةُ", baitRange: "Bait 366 – 415",
+                summary: "20 Huruf Jar yang mengkasrahkan Isim serta kaidah penyandaran dua kata benda (Mudhaf & Mudhaf Ilaih).",
+                introForBeginners: "Kapan kata benda dibaca KASRAH (Jar)? Ada 2 sebab utama: (1) Didahului Huruf Jar (مِنْ، إِلَى، عَنْ، عَلَى، فِي، بِ، لِ), atau (2) Menjadi Mudhaf Ilaih (kata kedua dalam susunan kepemilikan, seperti بَابُ الْمَسْجِدِ = pintu masjid).",
+                baits: [
+                    {
+                        number: 366, arabicFirst: "هَاكَ حُرُوفَ الْجَرِّ وَهْيَ مِنْ إِلَى", arabicSecond: "حَتَّى خَلَا حَاشَا عَدَا فِي عَنْ عَلَى",
+                        translation: "Ambillah (hafalkanlah) huruf-huruf Jar, yaitu: Min, Ila, Hatta, Khala, Hasya, 'Ada, Fi, 'An, 'Ala (dan dilanjutkan di bait 367).",
+                        beginnerNote: "Setiap Isim yang berada tepat setelah huruf-huruf ini WAJIB dibaca JAR (kasrah untuk isim mufrad).",
+                        ibnuAqilExplanation: "Total ada 20 huruf Jar yang disebutkan Ibnu Malik pada Bait 366–367.",
+                        nahwuAnalysis: "هَاكَ: Isim Fi'il Amr bermakna خُذْ (ambillah) | حُرُوفَ: Maf'ul Bih.",
+                        shorofAnalysis: "Seluruh huruf Jar berhukum Mabni.",
+                        balaghahAnalysis: "Penggunaan هَاكَ menciptakan suasana dialogis langsung antara guru dan santri.",
+                        examples: [{ arabic: "ذَهَبْتُ مِنَ الْبَيْتِ إِلَى الْمَسْجِدِ", latin: "Dzahabtu minal-baiti ilal-masjidi", meaning: "Aku pergi dari rumah ke masjid.", irab: "الْبَيْتِ & الْمَسْجِدِ: Isim Majrur dengan kasrah." }]
+                    },
+                    {
+                        number: 387, arabicFirst: "نُونًا تَلِي الْإِعْرَابَ أَوْ تَنْوِينَا", arabicSecond: "مِمَّا تُضِيفُ احْذِفْ كَطُورِ سِينَا",
+                        translation: "Buanglah Nun (pada mutsanna/jamak) atau Tanwin dari kata yang engkau idhafahkan (Mudhaf), seperti: 'Thuri Sina' (Gunung Sinai).",
+                        beginnerNote: "Aturan emas Idhafah (Mudhaf + Mudhaf Ilaih): Kata pertama (Mudhaf) HARAM ditanwin dan HARAM diberi Al, kata kedua (Mudhaf Ilaih) WAJIB dibaca JAR!",
+                        ibnuAqilExplanation: "Asalnya طُورٌ + سِينَا -> saat diidhafahkan tanwin طُورٌ dibuang menjadi طُورُ سِينَا.",
+                        nahwuAnalysis: "طُورِ: Mudhaf | سِينَا: Mudhaf Ilaih Majrur.",
+                        shorofAnalysis: "احْذِفْ: Fi'il Amr dari حَذَفَ (membuang).",
+                        balaghahAnalysis: "Contoh طُورِ سِينَا diambil dari lafaz Qur'ani yang akrab di telinga santri.",
+                        examples: [{ arabic: "هَذَا كِتَابُ الطَّالِبِ", latin: "Hadza kitabuth-thalibi", meaning: "Ini adalah kitab milik santri.", irab: "كِتَابُ: Mudhaf (tanpa tanwin) | الطَّالِبِ: Mudhaf Ilaih Majrur." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Apa yang wajib dibuang dari kata pertama (Mudhaf) saat membuat susunan Idhafah?", options: ["Harakat akhirnya", "Tanwin atau Nun Mutsanna/Jamak", "Huruf awalnya", "Tidak ada yang dibuang"], correctIndex: 1, explanation: "Mudhaf wajib membuang Tanwin dan Nun Mutsanna/Jamak (contoh: مُسْلِمُو الْمَدِينَةِ)." }
+                ]
+            },
+            {
+                id: "bab-17", number: 17, category: "manshubat",
+                title: "At-Tawabi' (Na'at, Taukid, 'Athaf & Badal)", arabicTitle: "التَّوَابِعُ", baitRange: "Bait 505 – 570",
+                summary: "4 Pengikut I'rab (Tawabi') yang harakat akhirnya selalu mengikuti kata sebelumnya: Sifat, Penegas, Kata Sambung, dan Pengganti.",
+                introForBeginners: "Tawabi' artinya 'para pengikut'. Mereka tidak punya harakat sendiri; jika kata di depannya Rafa', mereka ikut Rafa'; jika Nashab, ikut Nashab; jika Jar, ikut Jar!",
+                baits: [
+                    {
+                        number: 505, arabicFirst: "يَتْبَعُ فِي الْإِعْرَابِ الْأَسْمَاءَ الْأُوَلْ", arabicSecond: "نَعْتٌ وَتَوْكِيدٌ وَعَطْفٌ وَبَدَلْ",
+                        translation: "Yang mengikuti I'rab isim-isim sebelumnya ada empat: Na'at (sifat), Taukid (penegas), 'Athaf (kata sambung), dan Badal (pengganti).",
+                        beginnerNote: "Hafalkan 4 saudara Tawabi': Na'at (رَجُلٌ صَالِحٌ), Taukid (جَاءَ زَيْدٌ نَفْسُهُ), 'Athaf (جَاءَ زَيْدٌ وَعَمْرٌو), dan Badal (جَاءَ الْأُسْتَاذُ عِلْمِيٌّ).",
+                        ibnuAqilExplanation: "Keempatnya disebut Tawabi' karena I'rabnya mengikuti Matbu' (kata yang diikuti) dalam Rafa', Nashab, dan Jar.",
+                        nahwuAnalysis: "نَعْتٌ: Fa'il dari يَتْبَعُ | sisanya di-'athaf-kan kepadanya.",
+                        shorofAnalysis: "تَوْكِيدٌ: Mashdar dari وَكَّدَ (menguatkan).",
+                        balaghahAnalysis: "Ringkasan sempurna (Jam' wa Taqsim) membuka 4 bab Tawabi' sekaligus.",
+                        examples: [{ arabic: "جَاءَ الطَّالِبُ الْمُجْتَهِدُ", latin: "Ja'ath-thalibul-mujtahidu", meaning: "Telah datang santri yang bersungguh-sungguh.", irab: "الْمُجْتَهِدُ: Na'at mengikuti الطَّالِبُ (Marfu')." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Manakah yang BUKAN termasuk 4 jenis Tawabi' (pengikut I'rab)?", options: ["Na'at", "Taukid", "Maf'ul Bih", "Badal"], correctIndex: 2, explanation: "4 Tawabi' adalah Na'at, Taukid, 'Athaf, dan Badal. Maf'ul Bih bukan Tawabi'." }
+                ]
+            },
+            {
+                id: "bab-18", number: 18, category: "manshubat",
+                title: "An-Nida' (Kaidah Panggilan)", arabicTitle: "بَابُ النِّدَاءِ", baitRange: "Bait 571 – 595",
+                summary: "Huruf-huruf panggilan (يَا، أَيَا، هَيَا، أَيْ) serta hukum Munada (Mabni Dhammah vs Manshub).",
+                introForBeginners: "Saat memanggil seseorang dalam bahasa Arab, ada 2 hukum utama: Jika nama tunggal ('Alam Mufrad) seperti يَا زَيْدُ, baca Dhammah tanpa tanwin! Jika susunan Idhafah (Mudhaf) seperti يَا عَبْدَ اللَّهِ, wajib baca Fathah (Nashab)!",
+                baits: [
+                    {
+                        number: 571, arabicFirst: "وَلِلْمُنَادَى النَّاءِ أَوْ كَالنَّاءِ يَا", arabicSecond: "وَأَيْ وَآ كَذَا أَيَا ثُمَّ هَيَا",
+                        translation: "Untuk memanggil orang yang jauh atau dianggap jauh (seperti orang tidur/lalai), gunakanlah: Ya, Ai, A, Aya, dan Haya.",
+                        beginnerNote: "Huruf 'يَا' adalah huruf panggilan paling populer yang bisa dipakai untuk jauh maupun dekat (dan untuk berdoa kepada Allah).",
+                        ibnuAqilExplanation: "Adapun untuk orang yang dekat digunakan Hamzah (أَزَيْدُ), sedangkan يَا mencakup keduanya.",
+                        nahwuAnalysis: "يَا: Mubtada' Mu'akhkhar | لِلْمُنَادَى: Khabar Muqaddam.",
+                        shorofAnalysis: "النَّاءِ: Isim Fa'il dari نَأَى (jauh).",
+                        balaghahAnalysis: "Menunjukkan kepekaan bahasa Arab terhadap jarak fisik dan psikologis lawan bicara.",
+                        examples: [{ arabic: "يَا رَسُولَ اللَّهِ، يَا مُحَمَّدُ", latin: "Ya Rasulallahi, ya Muhammadu", meaning: "Wahai Rasulullah, wahai Muhammad.", irab: "رَسُولَ: Munada Mudhaf Manshub | مُحَمَّدُ: Munada 'Alam Mufrad Mabni Dhammah." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Bagaimana harakat akhir kata 'عَبْدَ' pada panggilan 'يَا عَبْدَ اللَّهِ'?", options: ["Dhammah (عَبْدُ)", "Fathah/Manshub (عَبْدَ) karena Munada Mudhaf", "Kasrah (عَبْدِ)", "Sukun"], correctIndex: 1, explanation: "Munada yang berbentuk Mudhaf (susunan idhafah) wajib dibaca Manshub (fathah)." }
+                ]
+            },
+            {
+                id: "bab-19", number: 19, category: "manshubat",
+                title: "Al-Mamnu' minash-Sharf (Ghairu Munsharif)", arabicTitle: "مَا لَا يَنْصَرِفُ", baitRange: "Bait 646 – 675",
+                summary: "Isim yang haram ditanwin dan tanda jar-nya memakai Fathah (bukan Kasrah).",
+                introForBeginners: "Pernahkah Anda bingung mengapa dalam Al-Qur'an tertulis 'إِلَى إِبْرَاهِيمَ' (fathah, padahal setelah إِلَى) dan 'فِي مَسَاجِدَ'? Itulah Isim Ghairu Munsharif: ia tidak menerima Tanwin dan tanda Jar-nya adalah FATHAH!",
+                baits: [
+                    {
+                        number: 646, arabicFirst: "الصَّرْفُ تَنْوِينٌ أَتَى مُبَيِّنَا", arabicSecond: "مَعْنًى بِهِ يَكُونُ الِاسْمُ أَمْكَنَا",
+                        translation: "Sharf adalah Tanwin yang datang menjelaskan makna bahwa Isim tersebut murni ke-isim-annya (tidak menyerupai fi'il).",
+                        beginnerNote: "Jika suatu Isim punya 2 'illat (seperti Nama + Asing = إِبْرَاهِيمُ) atau 1 'illat kuat (seperti Shighat Muntahal Jumu' = مَسَاجِدُ), ia jadi Ghairu Munsharif (tanpa tanwin, jar dengan fathah).",
+                        ibnuAqilExplanation: "Isim Ghairu Munsharif kembali dijarkan dengan Kasrah jika diberi Alif Lam (فِي الْمَسَاجِدِ) atau diidhafahkan (فِي مَسَاجِدِكُمْ).",
+                        nahwuAnalysis: "الصَّرْفُ: Mubtada' | تَنْوِينٌ: Khabar.",
+                        shorofAnalysis: "أَمْكَنَا: Isim Tafdhil bermakna paling kokoh kedudukan isimnya.",
+                        balaghahAnalysis: "Menjelaskan filosofi di balik larangan tanwin dengan sangat ilmiah.",
+                        examples: [{ arabic: "صَلَّيْتُ فِي مَسَاجِدَ كَثِيرَةٍ", latin: "Shallaitu fi masajida katsiratin", meaning: "Aku shalat di banyak masjid.", irab: "مَسَاجِدَ: Isim Majrur dengan Fathah karena Ghairu Munsharif." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Apa tanda Jar pada Isim Ghairu Munsharif ketika tidak ber-Alif Lam dan tidak Mudhaf?", options: ["Kasrah", "Fathah (sebagai pengganti kasrah)", "Dhammah", "Sukun"], correctIndex: 1, explanation: "Isim Ghairu Munsharif dijarkan dengan Fathah (contoh: بِأَحْمَدَ، فِي مَسَاجِدَ)." }
+                ]
+            },
+            {
+                id: "bab-20", number: 20, category: "manshubat",
+                title: "I'rab Al-Fi'il (Nawashib & Jawazim)", arabicTitle: "إِعْرَابُ الْفِعْلِ", baitRange: "Bait 676 – 725",
+                summary: "Kapan Fi'il Mudhari' dibaca Rafa', Nashab (أَنْ، لَنْ، إِذَنْ، كَيْ), dan Jazm (لَمْ، لَمَّا، لَامُ الْأَمْرِ، لَا النَّاهِيَةُ).",
+                introForBeginners: "Di antara 3 kata kerja, hanya Fi'il Mudhari' yang harakat akhirnya bisa berubah! Normalnya ia Rafa' (يَكْتُبُ). Jika ada لَنْ jadi Fathah (لَنْ يَكْتُبَ). Jika ada لَمْ jadi Sukun (لَمْ يَكْتُبْ).",
+                baits: [
+                    {
+                        number: 676, arabicFirst: "اِرْفَعْ مُضَارِعًا إِذَا يُجَرَّدُ", arabicSecond: "مِنْ نَاصِبٍ وَجَازِمٍ كَتَسْعَدُ",
+                        translation: "Rafa'kanlah Fi'il Mudhari' apabila ia kosong dari amil Nashab dan amil Jazm, seperti: 'Tas'adu' (Engkau berbahagia).",
+                        beginnerNote: "Jika di depan Fi'il Mudhari' tidak ada huruf Nashab (أَنْ، لَنْ، كَيْ) dan tidak ada huruf Jazm (لَمْ، لَا النَّاهِيَة), maka wajib dibaca RAFA'!",
+                        ibnuAqilExplanation: "Amil yang merafa'kan Fi'il Mudhari' adalah 'Tajarrud' (kosongnya dari amil nashab dan jazm).",
+                        nahwuAnalysis: "اِرْفَعْ: Fi'il Amr | مُضَارِعًا: Maf'ul Bih.",
+                        shorofAnalysis: "تَسْعَدُ: Fi'il Mudhari' dari سَعِدَ (bahagia).",
+                        balaghahAnalysis: "Contoh كَتَسْعَدُ adalah doa halus agar santri berbahagia dengan ilmu.",
+                        examples: [{ arabic: "لَنْ يَنْجَحَ الْكَسْلَانُ وَلَمْ يَجْتَهِدْ", latin: "Lan yanjahal-kaslanu wa lam yajtahid", meaning: "Pemalas tidak akan sukses dan ia belum bersungguh-sungguh.", irab: "يَنْجَحَ: Manshub oleh لَنْ | يَجْتَهِدْ: Majzum oleh لَمْ." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Manakah huruf yang menashabkan Fi'il Mudhari'?", options: ["لَمْ", "لَنْ", "مِنْ", "فِي"], correctIndex: 1, explanation: "لَنْ (tidak akan) adalah salah satu amil Nawashib yang menashabkan Fi'il Mudhari'." }
+                ]
+            },
+            {
+                id: "bab-21", number: 21, category: "shorof",
+                title: "Al-'Adad (Kaidah Bilangan Arab)", arabicTitle: "بَابُ الْعَدَدِ", baitRange: "Bait 730 – 755",
+                summary: "Rumus unik bilangan 3 sampai 10 yang berlawanan jenis (Mudzakkar/Muannats) dengan benda yang dihitung.",
+                introForBeginners: "Bilangan Arab 3–10 punya rumus unik 'kebalikan': jika bendanya laki-laki (رِجَالٍ), angkanya pakai Ta' Marbuthah (ثَلَاثَةُ رِجَالٍ). Jika bendanya perempuan (نِسَاءٍ), angkanya tanpa Ta' (ثَلَاثُ نِسَاءٍ)!",
+                baits: [
+                    {
+                        number: 735, arabicFirst: "ثَلَاثَةً بِالتَّاءِ قُلْ لِلْعَشَرَهْ", arabicSecond: "فِي عَدِّ مَا آحَادُهُ مُذَكَّرَهْ",
+                        translation: "Katakanlah 'Tsalatsatan' (memakai Ta') hingga angka sepuluh dalam menghitung benda yang bentuk tunggalnya Mudzakkar (laki-laki).",
+                        beginnerNote: "Patokan Mudzakkar/Muannats selalu dilihat dari bentuk TUNGGAL (Mufrad) bendanya, bukan bentuk jamaknya!",
+                        ibnuAqilExplanation: "Angka 1–2 sesuai jenis bendanya; angka 3–10 berlawanan jenis dengan mufrad benda yang dihitung (Ma'dud).",
+                        nahwuAnalysis: "ثَلَاثَةً: Maf'ul Bih Muqaddam dari قُلْ.",
+                        shorofAnalysis: "آحَادُهُ: Jamak dari أَحَدٌ (bentuk tunggal).",
+                        balaghahAnalysis: "Aturan rumit bilangan diringkas menjadi 1 rumus kunci yang anti-lupa.",
+                        examples: [{ arabic: "عِنْدِي خَمْسَةُ كُتُبٍ وَخَمْسُ مَجَلَّاتٍ", latin: "'Indi khamsatu kutubin wa khamsu majallatin", meaning: "Aku punya 5 buku dan 5 majalah.", irab: "كُتُبٍ (mufrad: كِتَابٌ mudzakkar -> خَمْسَةُ) | مَجَلَّاتٍ (mufrad: مَجَلَّةٌ muannats -> خَمْسُ)." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Bagaimana bahasa Arab yang benar untuk '4 orang laki-laki'?", options: ["أَرْبَعُ رِجَالٍ", "أَرْبَعَةُ رِجَالٍ", "أَرْبَعَةُ رَجُلٍ", "أَرْبَعَ رِجَالًا"], correctIndex: 1, explanation: "Mufradnya رَجُلٌ (Mudzakkar), maka angka 4 wajib memakai Ta' (أَرْبَعَةُ) dan Ma'dud-nya Jamak Majrur (رِجَالٍ)." }
+                ]
+            },
+            {
+                id: "bab-22", number: 22, category: "shorof",
+                title: "At-Ta'nits, Jam'ut-Taksir & Tashghir", arabicTitle: "التَّأْنِيثُ وَجَمْعُ التَّكْسِيرِ وَالتَّصْغِيرُ", baitRange: "Bait 764 – 858",
+                summary: "Tanda-tanda Muannats (perempuan), pola Jamak Taksir (jamak tak beraturan), dan Tashghir (pengecilan/kasih sayang).",
+                introForBeginners: "Di bab ini kita mulai masuk ke wilayah ilmu Shorof dalam Alfiyyah: bagaimana mengenali kata perempuan (Muannats), membentuk jamak pecah (Jamak Taksir), dan membuat bentuk kecil/manja (Tashghir, seperti كِتَابٌ -> كُتَيِّبٌ = buku kecil).",
+                baits: [
+                    {
+                        number: 764, arabicFirst: "عَلَامَةُ التَّأْنِيثِ تَاءٌ أَوْ أَلِفْ", arabicSecond: "وَفِي أَسَامٍ قَدَّرُوا التَّا كَالْكَتِفْ",
+                        translation: "Tanda Ta'nits (Muannats) adalah Ta' Marbuthah (ة) atau Alif (Maqshurah/Mamdudah). Dan pada sebagian isim, ulama mengira-ngirakan Ta' seperti 'Al-Katif' (bahu).",
+                        beginnerNote: "Tanda kata perempuan ada 3: Ta' Marbuthah (فَاطِمَةُ), Alif Maqshurah (سَلْمَى), Alif Mamdudah (صَحْرَاءُ). Ada juga Muannats Ma'nawi tanpa tanda lahir seperti شَمْسٌ (matahari) dan يَدٌ (tangan).",
+                        ibnuAqilExplanation: "Cara mengetahui Muannats yang tidak bertanda adalah dengan melihat Dhamir yang kembali kepadanya atau bentuk Tashghir-nya (كُتَيْفَةٌ).",
+                        nahwuAnalysis: "عَلَامَةُ: Mubtada' | تَاءٌ: Khabar.",
+                        shorofAnalysis: "أَسَامٍ: Jamak dari أَسْمَاءٌ (Isim Manqush).",
+                        balaghahAnalysis: "Menjelaskan realitas bahasa Arab yang memiliki Muannats Lafzhi dan Muannats Ma'nawi.",
+                        examples: [{ arabic: "طَلَعَتِ الشَّمْسُ", latin: "Thala'atisy-syamsu", meaning: "Matahari telah terbit.", irab: "الشَّمْسُ: Fa'il Muannats Ma'nawi (dibuktikan dengan Ta' Ta'nits pada طَلَعَتْ)." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Manakah yang merupakan tanda-tanda Ta'nits (Muannats) menurut Bait 764?", options: ["Wawu dan Nun", "Ta' Marbuthah dan Alif", "Mim dan Ya'", "Tanwin"], correctIndex: 1, explanation: "Tanda Ta'nits adalah Ta' Marbuthah (ة) dan Alif (Maqshurah ى atau Mamdudah اء)." }
+                ]
+            },
+            {
+                id: "bab-23", number: 23, category: "shorof",
+                title: "At-Tashrif, Al-I'lal, Ibdal & Idgham", arabicTitle: "التَّصْرِيفُ وَالْإِعْلَالُ وَالْإِدْغَامُ", baitRange: "Bait 912 – 995",
+                summary: "Inti ilmu Shorof dalam Alfiyyah: akar kata, huruf tambahan, I'lal huruf illat, dan Idgham (tasydid).",
+                introForBeginners: "Bagian penutup ilmu bahasa di Alfiyyah adalah Ilmu Shorof! Kita belajar membedah akar kata (3 huruf asli: ف - ع - ل), huruf tambahan (سَأَلْتُمُونِيهَا), serta mengapa kata قَوَلَ berubah jadi قَالَ (I'lal) dan مَدَدَ jadi مَدَّ (Idgham).",
+                baits: [
+                    {
+                        number: 912, arabicFirst: "حَرْفٌ وَشِبْهُهُ مِنَ الصَّرْفِ بَرِي", arabicSecond: "وَمَا سِوَاهُمَا بِتَصْرِيفٍ حَرِي",
+                        translation: "Huruf dan kata yang menyerupainya (Isim Mabni & Fi'il Jamid) terbebas dari ilmu Shorof. Adapun selain keduanya (Isim Mu'rab & Fi'il Mutasharrif) layak masuk ilmu Shorof.",
+                        beginnerNote: "Ilmu Shorof hanya membahas kata benda yang berubah (Isim Mu'rab) dan kata kerja yang bisa ditashrif (Fi'il Mutasharrif). Huruf seperti فِي dan مِنْ tidak ditashrif.",
+                        ibnuAqilExplanation: "Batasan objek kajian ilmu Shorof ini sangat fundamental agar pelajar tidak mencari wazan dari Huruf atau Isim Dhamir.",
+                        nahwuAnalysis: "حَرْفٌ: Mubtada' | بَرِي: Khabar.",
+                        shorofAnalysis: "تَصْرِيفٍ: Mashdar dari صَرَّفَ (mengubah bentuk kata).",
+                        balaghahAnalysis: "Pembagian tegas (Taqsim) antara objek yang masuk dan keluar dari ilmu Shorof.",
+                        examples: [{ arabic: "قَالَ أَصْلُهُ قَوَلَ", latin: "Qala ashluhu qawala", meaning: "Kata 'Qala' asalnya adalah 'Qawala' (Wawu diganti Alif karena berharakat setelah fathah).", irab: "قَالَ: Fi'il Madhi Ajwaf Wawi." }]
+                    },
+                    {
+                        number: 987, arabicFirst: "أَوَّلَ مِثْلَيْنِ مُحَرَّكَيْنِ فِي", arabicSecond: "كِلْمَةٍ ادْغِمْ لَا كَمِثْلِ صُفَفِ",
+                        translation: "Huruf pertama dari dua huruf kembar yang berharakat dalam satu kata, idghamkanlah (tasydidkan), kecuali pada pola seperti 'Shufaf'.",
+                        beginnerNote: "Jika ada dua huruf kembar bersebelahan dalam satu kata kerja (contoh: مَدَدَ), huruf pertama disukun lalu dilebur ke huruf kedua menjadi bertasydid (مَدَّ) agar ringan diucapkan!",
+                        ibnuAqilExplanation: "Idgham wajib pada Fi'il Mudha'af seperti مَدَّ، شَدَّ، فَرَّ, namun tidak berlaku pada jamak berwazan فُعَلٌ seperti صُفَفٌ.",
+                        nahwuAnalysis: "أَوَّلَ: Maf'ul Bih Muqaddam dari ادْغِمْ.",
+                        shorofAnalysis: "ادْغِمْ: Fi'il Amr dari أَدْغَمَ (melebur huruf).",
+                        balaghahAnalysis: "Menunjukkan prinsip keringanan bunyi (Takhfif) dalam fonologi Arab.",
+                        examples: [{ arabic: "مَدَّ اللَّهُ الظِّلَّ", latin: "Maddallahu azh-zhilla", meaning: "Allah memanjangkan bayang-bayang.", irab: "مَدَّ: Fi'il Madhi Mudha'af (asalnya مَدَدَ)." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Jenis kata apakah yang TIDAK dibahas dalam ilmu Shorof menurut Bait 912?", options: ["Fi'il Mudhari'", "Isim Mu'rab", "Huruf dan kata yang menyerupainya (Mabni/Jamid)", "Isim Fa'il"], correctIndex: 2, explanation: "Huruf, Isim Mabni, dan Fi'il Jamid tidak mengalami tashrif sehingga tidak dibahas dalam ilmu Shorof." }
+                ]
+            },
+            {
+                id: "bab-24", number: 24, category: "shorof",
+                title: "Khatimah Al-Kitab (Penutup Alfiyyah)", arabicTitle: "خَاتِمَةُ الْكِتَابِ", baitRange: "Bait 996 – 1002",
+                summary: "Bait-bait penutup agung Imam Ibnu Malik: syukur kepada Allah, shalawat kepada Nabi SAW, keluarga, dan sahabat.",
+                introForBeginners: "Alhamdulillah! Kita telah sampai di puncak perjalanan Kitab Alfiyyah Ibnu Malik (Bait 1002). Sebagaimana beliau membuka kitab dengan pujian dan shalawat, beliau pun menutupnya dengan pujian dan shalawat yang sangat menyentuh hati.",
+                baits: [
+                    {
+                        number: 1000, arabicFirst: "وَمَا بِجَمْعِهِ عُنِيتُ قَدْ كَمَلْ", arabicSecond: "نَظْمًا عَلَى جُلِّ الْمُهِمَّاتِ اشْتَمَلْ",
+                        translation: "Dan apa yang aku bersungguh-sungguh mengumpulkannya telah sempurna, berupa nadzom yang mencakup mayoritas kaidah penting.",
+                        beginnerNote: "Imam Ibnu Malik bersyukur bahwa seluruh kaidah penting Nahwu dan Shorof telah selesai dirangkum dalam nadzom ini.",
+                        ibnuAqilExplanation: "Kata 'جُلِّ' (mayoritas) menunjukkan kerendahan hati Ibnu Malik bahwa kesempurnaan mutlak hanyalah milik Allah.",
+                        nahwuAnalysis: "مَا: Isim Maushul Mubtada' | قَدْ كَمَلْ: Khabar.",
+                        shorofAnalysis: "عُنِيتُ: Fi'il Madhi berbentuk Majhul bermakna 'aku bersungguh-sungguh'.",
+                        balaghahAnalysis: "Tawadhu' ilmiah di akhir karya monumental.",
+                        examples: [{ arabic: "كَمَلَ الْكِتَابُ بِحَمْدِ اللَّهِ", latin: "Kamalal-kitabu bihamdillahi", meaning: "Kitab itu telah sempurna dengan memuji Allah.", irab: "الْكِتَابُ: Fa'il Marfu'." }]
+                    },
+                    {
+                        number: 1001, arabicFirst: "أَحْصَى مِنَ الْكَافِيَةِ الْخُلَاصَهْ", arabicSecond: "كَمَا اقْتَضَى غِنًى بِلَا خَصَاصَهْ",
+                        translation: "Ia menghimpun intisari dari kitab Al-Kafiyah (karya Ibnu Malik sendiri yang lebih panjang), serta mencukupi tanpa kekurangan.",
+                        beginnerNote: "Alfiyyah adalah ringkasan (Khulashah) dari kitab Al-Kafiyah Asy-Syafiyah (3000 bait) karya Imam Ibnu Malik sendiri.",
+                        ibnuAqilExplanation: "Karena itulah nama asli kitab Alfiyyah adalah 'Al-Khulashah' (Intisari).",
+                        nahwuAnalysis: "أَحْصَى: Fi'il Madhi | الْخُلَاصَهْ: Maf'ul Bih.",
+                        shorofAnalysis: "خَصَاصَهْ: kefakiran / kekurangan.",
+                        balaghahAnalysis: "Thibaq indah antara غِنًى (kecukupan/kekayaan) dan خَصَاصَهْ (kekurangan).",
+                        examples: [{ arabic: "هَذِهِ خُلَاصَةُ الدَّرْسِ", latin: "Hadzihi khulashatud-darsi", meaning: "Ini adalah intisari pelajaran.", irab: "خُلَاصَةُ: Khabar Marfu'." }]
+                    },
+                    {
+                        number: 1002, arabicFirst: "فَأَحْمَدُ اللَّهَ مُصَلِّيًا عَلَى", arabicSecond: "مُحَمَّدٍ خَيْرِ نَبِيٍّ أُرْسِلَا",
+                        translation: "Maka aku memuji Allah seraya bershalawat kepada Nabi Muhammad SAW, sebaik-baik Nabi yang diutus.",
+                        beginnerNote: "Bait penutup paling masyhur sepanjang sejarah pesantren! Semoga kita semua mendapat keberkahan ilmu Imam Ibnu Malik dan Ustad Ilmi.",
+                        ibnuAqilExplanation: "Kitab ditutup dengan Hamdalah dan Shalawat, menyambung awal dan akhir kitab dalam keberkahan (Husnul Khitam).",
+                        nahwuAnalysis: "أَحْمَدُ: Fi'il Mudhari' | اللَّهَ: Maf'ul Bih | مُصَلِّيًا: Hal Manshub | خَيْرِ: Badal/Na'at Majrur.",
+                        shorofAnalysis: "أُرْسِلَا: Fi'il Madhi Majhul dari أَرْسَلَ (diutus) + Alif Ithlaq.",
+                        balaghahAnalysis: "Raddul 'Ajuz 'alas-Shadr: menutup kitab dengan lafaz yang sama seperti pembukaannya (أَحْمَدُ اللَّهَ مُصَلِّيًا).",
+                        examples: [{ arabic: "صَلَّى اللَّهُ عَلَى مُحَمَّدٍ خَيْرِ نَبِيٍّ", latin: "Shallallahu 'ala Muhammadin khairi nabiyyin", meaning: "Semoga Allah melimpahkan shalawat kepada Muhammad sebaik-baik Nabi.", irab: "خَيْرِ: Na'at/Badal Majrur." }]
+                    }
+                ],
+                quiz: [
+                    { question: "Apakah nama asli Kitab Alfiyyah Ibnu Malik yang disebutkan pada Bait 1001?", options: ["Al-Ajurrumiyyah", "Al-Khulashah (Intisari dari Al-Kafiyah)", "Al-Imrithi", "Al-Muqaddimah"], correctIndex: 1, explanation: "Alfiyyah bernama asli Al-Khulashah karena merupakan intisari dari kitab Al-Kafiyah Asy-Syafiyah." },
+                    { question: "Dengan apakah Imam Ibnu Malik menutup bait terakhir (Bait 1002)?", options: ["Daftar pustaka", "Pujian kepada Allah dan Shalawat kepada Nabi Muhammad SAW", "Bab baru tentang Shorof", "Tanya jawab"], correctIndex: 1, explanation: "Bait 1002 ditutup dengan Hamdalah dan Shalawat (فَأَحْمَدُ اللَّهَ مُصَلِّيًا عَلَى مُحَمَّدٍ خَيْرِ نَبِيٍّ أُرْسِلَا)." }
+                ]
+            }
+        ];
+
+        // =====================================================================
+        // STATE & STORAGE MANAGEMENT
+        // =====================================================================
+        const STORAGE_KEY = "lbba_alfiyyah_v2_state";
+        let appState = {
+            isAuthenticated: false,
+            studentName: "",
+            completedChapters: [],
+            quizScores: {},
+            memorizedBaits: [],      // array of bait numbers
+            bookmarkedBaits: [],     // array of bait numbers
+            baitNotes: {},           // { "1": "catatan santri" }
+            customBaits: {},         // { "bab-1": [ ...baitObj ] }
+            readerMode: "complete",  // "beginner" | "complete"
+            arabicFontSize: 26,      // px
+            activeCategory: "all",
+            currentView: "dashboard",
+            currentChapterId: "bab-1"
+        };
+
+        let tahfidzState = {
+            hideSecond: true,
+            hideTrans: false
+        };
+
+        // Gabungkan kurikulum dasar + bait kustom dari localStorage
+        function getCurriculum() {
+            return BASE_CURRICULUM.map(ch => {
+                const extras = appState.customBaits[ch.id] || [];
+                return { ...ch, baits: [...ch.baits, ...extras] };
+            });
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appState = { ...appState, ...JSON.parse(saved) };
+                }
+            } catch (e) { console.warn("Gagal memuat state:", e); }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) { console.warn("Gagal menyimpan state:", e); }
+            updateGlobalProgressUI();
+        }
+
+        // =====================================================================
+        // TOAST NOTIFICATION
+        // =====================================================================
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colors = type === "success"
+                ? "bg-emerald-900 text-white border-emerald-700"
+                : (type === "error" ? "bg-rose-700 text-white border-rose-500" : "bg-amber-600 text-white border-amber-500");
+            toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 opacity-0 -translate-y-2 ${colors}`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : (type === 'error' ? 'alert-circle' : 'info')}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            requestAnimationFrame(() => toast.classList.remove("opacity-0", "-translate-y-2"));
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "-translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // =====================================================================
+        // GERBANG MASUK 2 LANGKAH (NAMA + PASSWORD alfiyyah76)
+        // =====================================================================
+        let tempStudentName = "";
+
+        function showAuthGate() {
+            const modal = document.getElementById("auth-gate-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.getElementById("auth-step-1").classList.remove("hidden");
+            document.getElementById("auth-step-2").classList.add("hidden");
+            document.getElementById("step-dot-1").className = "h-2 w-8 rounded-full bg-emerald-700 transition-all";
+            document.getElementById("step-dot-2").className = "h-2 w-8 rounded-full bg-slate-200 transition-all";
+            document.getElementById("auth-name-input").value = appState.studentName || "";
+            setTimeout(() => document.getElementById("auth-name-input").focus(), 100);
+        }
+
+        function hideAuthGate() {
+            const modal = document.getElementById("auth-gate-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        document.getElementById("auth-step-1").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const nameVal = document.getElementById("auth-name-input").value.trim();
+            if (!nameVal) return;
+            tempStudentName = nameVal;
+            document.getElementById("auth-greeting-name").textContent = nameVal;
+            document.getElementById("auth-step-1").classList.add("hidden");
+            document.getElementById("auth-step-2").classList.remove("hidden");
+            document.getElementById("step-dot-1").className = "h-2 w-8 rounded-full bg-emerald-300 transition-all";
+            document.getElementById("step-dot-2").className = "h-2 w-8 rounded-full bg-emerald-700 transition-all";
+            document.getElementById("auth-error-msg").classList.add("hidden");
+            document.getElementById("auth-password-input").value = "";
+            setTimeout(() => document.getElementById("auth-password-input").focus(), 100);
+        });
+
+        document.getElementById("auth-back-btn").addEventListener("click", function() {
+            document.getElementById("auth-step-2").classList.add("hidden");
+            document.getElementById("auth-step-1").classList.remove("hidden");
+            document.getElementById("step-dot-1").className = "h-2 w-8 rounded-full bg-emerald-700 transition-all";
+            document.getElementById("step-dot-2").className = "h-2 w-8 rounded-full bg-slate-200 transition-all";
+        });
+
+        document.getElementById("toggle-password-btn").addEventListener("click", function() {
+            const pwInput = document.getElementById("auth-password-input");
+            const eyeIcon = document.getElementById("eye-icon");
+            if (pwInput.type === "password") {
+                pwInput.type = "text";
+                eyeIcon.setAttribute("data-lucide", "eye-off");
+            } else {
+                pwInput.type = "password";
+                eyeIcon.setAttribute("data-lucide", "eye");
+            }
+            lucide.createIcons();
+        });
+
+        document.getElementById("auth-step-2").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const pwVal = document.getElementById("auth-password-input").value.trim();
+            const errEl = document.getElementById("auth-error-msg");
+            const card = document.getElementById("auth-card");
+
+            if (pwVal === ACCESS_PASSWORD) {
+                appState.isAuthenticated = true;
+                appState.studentName = tempStudentName;
+                saveState();
+                updateStudentNameUI();
+                hideAuthGate();
+                showToast(`Ahlan wa Sahlan, ${tempStudentName}! Selamat mengaji Alfiyyah.`);
+            } else {
+                errEl.classList.remove("hidden");
+                card.classList.remove("animate-shake");
+                void card.offsetWidth; // trigger reflow
+                card.classList.add("animate-shake");
+                document.getElementById("auth-password-input").select();
+            }
+        });
+
+        function openProfileMenu() {
+            showAuthGate();
+        }
+
+        function logoutSession() {
+            appState.isAuthenticated = false;
+            saveState();
+            showToast("Anda telah keluar dari sesi majelis.", "info");
+            showAuthGate();
+        }
+
+        function updateStudentNameUI() {
+            const name = appState.studentName || "Santri";
+            document.getElementById("display-student-name").textContent = name;
+            document.getElementById("cert-student-name").textContent = name;
+        }
+
+        // =====================================================================
+        // GLOBAL PROGRESS & SIDEBAR / DASHBOARD RENDERING
+        // =====================================================================
+        function updateGlobalProgressUI() {
+            const curriculum = getCurriculum();
+            const totalChapters = curriculum.length;
+            const completedCount = appState.completedChapters.length;
+            const percent = Math.round((completedCount / totalChapters) * 100);
+
+            document.getElementById("nav-progress-text").textContent = `${percent}%`;
+            document.getElementById("nav-progress-bar").style.width = `${percent}%`;
+            document.getElementById("stat-completed-chapters").textContent = completedCount;
+            document.getElementById("stat-total-chapters").textContent = totalChapters;
+            document.getElementById("stat-progress-percent").textContent = percent;
+
+            const totalBaits = curriculum.reduce((sum, ch) => sum + ch.baits.length, 0);
+            document.getElementById("stat-memorized-baits").textContent = appState.memorizedBaits.length;
+            document.getElementById("stat-total-baits").textContent = totalBaits;
+
+            const scores = Object.values(appState.quizScores);
+            const avgScore = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+            document.getElementById("stat-avg-score").textContent = avgScore;
+
+            // Sertifikat terbuka jika >= 80% bab lulus
+            document.getElementById("cert-progress-percent").textContent = `${percent}%`;
+            const lockNotice = document.getElementById("cert-lock-notice");
+            const printBtn = document.getElementById("print-cert-btn");
+            if (percent >= 80) {
+                lockNotice.classList.add("hidden");
+                printBtn.disabled = false;
+                document.getElementById("cert-grade").textContent = avgScore >= 90 ? "Mumtaz Murtafi' (Istimewa)" : "Mumtaz (Sangat Memuaskan)";
+            } else {
+                lockNotice.classList.remove("hidden");
+                printBtn.disabled = true;
+            }
+
+            renderCategoryFilters();
+            renderSidebarModules(document.getElementById("search-curriculum").value);
+            renderDashboardChaptersGrid();
+        }
+
+        function renderCategoryFilters() {
+            const container = document.getElementById("category-filters");
+            container.innerHTML = "";
+            CATEGORIES.forEach(cat => {
+                const active = appState.activeCategory === cat.id;
+                const btn = document.createElement("button");
+                btn.onclick = () => {
+                    appState.activeCategory = cat.id;
+                    renderCategoryFilters();
+                    renderSidebarModules(document.getElementById("search-curriculum").value);
+                };
+                btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${
+                    active ? "bg-emerald-800 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                }`;
+                btn.textContent = cat.label;
+                container.appendChild(btn);
+            });
+        }
+
+        function renderSidebarModules(filterQuery = "") {
+            const container = document.getElementById("module-list");
+            container.innerHTML = "";
+            const q = filterQuery.toLowerCase();
+
+            const filtered = getCurriculum().filter(ch => {
+                const matchCat = appState.activeCategory === "all" || ch.category === appState.activeCategory;
+                const matchText = ch.title.toLowerCase().includes(q) ||
+                                  ch.summary.toLowerCase().includes(q) ||
+                                  ch.baitRange.toLowerCase().includes(q) ||
+                                  ch.arabicTitle.includes(filterQuery) ||
+                                  ch.baits.some(b => b.translation.toLowerCase().includes(q) || b.arabicFirst.includes(filterQuery));
+                return matchCat && matchText;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-xs text-center text-slate-400 py-6">Bab atau bait tidak ditemukan.</p>`;
+                return;
+            }
+
+            filtered.forEach(ch => {
+                const isCompleted = appState.completedChapters.includes(ch.id);
+                const isActive = appState.currentView === "lesson" && appState.currentChapterId === ch.id;
+                const btn = document.createElement("button");
+                btn.onclick = () => { openChapter(ch.id); closeMobileSidebar(); };
+                btn.className = `w-full text-left p-2.5 rounded-xl border transition flex items-start gap-2.5 ${
+                    isActive ? "bg-emerald-50 border-emerald-600 shadow-sm" : "bg-white border-slate-100 hover:bg-slate-50"
+                }`;
+                btn.innerHTML = `
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+                        isCompleted ? "bg-emerald-600 text-white" : (isActive ? "bg-emerald-900 text-amber-400" : "bg-slate-100 text-slate-600")
+                    }">
+                        ${isCompleted ? '<i data-lucide="check" class="w-4 h-4"></i>' : ch.number}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold uppercase text-emerald-700">${ch.baitRange}</span>
+                            ${isCompleted ? '<span class="text-[10px] font-bold text-emerald-600">Lulus</span>' : ''}
+                        </div>
+                        <p class="text-xs font-bold text-slate-900 truncate mt-0.5">${ch.title}</p>
+                        <p class="font-arabic text-sm text-slate-500 text-right mt-0.5 truncate" dir="rtl">${ch.arabicTitle}</p>
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        function renderDashboardChaptersGrid() {
+            const grid = document.getElementById("dashboard-chapters-grid");
+            grid.innerHTML = "";
+            getCurriculum().forEach(ch => {
+                const isCompleted = appState.completedChapters.includes(ch.id);
+                const score = appState.quizScores[ch.id];
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-2xl border border-slate-200 hover:border-emerald-500 p-4 sm:p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between group cursor-pointer";
+                card.onclick = () => openChapter(ch.id);
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-bold border border-emerald-100">
+                                Bab ${ch.number} • ${ch.baitRange}
+                            </span>
+                            ${isCompleted
+                                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ${score}%</span>`
+                                : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium">Belum Lulus</span>`
+                            }
+                        </div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-emerald-800 transition">${ch.title}</h4>
+                            <span class="font-arabic text-lg font-bold text-emerald-900 shrink-0" dir="rtl">${ch.arabicTitle}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${ch.summary}</p>
+                    </div>
+                    <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-emerald-700">
+                        <span>${ch.baits.length} Bait Inti + Syarah</span>
+                        <span class="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">Kaji Bab <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // NAVIGASI VIEW (DESKTOP & MOBILE BOTTOM BAR)
+        // =====================================================================
+        function switchView(viewName) {
+            appState.currentView = viewName;
+            ["dashboard", "lesson", "tahfidz", "glossary", "certificate"].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add("hidden");
+                const dBtn = document.getElementById(`dnav-${v}`);
+                const mBtn = document.getElementById(`mnav-${v}`);
+                if (dBtn) dBtn.className = v === viewName
+                    ? "px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-emerald-900 shadow-sm transition"
+                    : "px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-900 transition";
+                if (mBtn) mBtn.className = v === viewName
+                    ? "flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-50/70"
+                    : "flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-slate-500";
+            });
+
+            document.getElementById(`view-${viewName}`).classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+            if (viewName === "tahfidz") renderTahfidzView();
+            if (viewName === "glossary") { renderIrabMatrix(); renderGlossary(); }
+            renderSidebarModules(document.getElementById("search-curriculum").value);
+        }
+
+        function startFirstUncompletedModule() {
+            const nextCh = getCurriculum().find(ch => !appState.completedChapters.includes(ch.id)) || getCurriculum()[0];
+            openChapter(nextCh.id);
+        }
+
+        // =====================================================================
+        // RUANG KAJIAN MATERI (LESSON VIEW) & KONTROL PEMBACA
+        // =====================================================================
+        function setReaderMode(mode) {
+            appState.readerMode = mode;
+            saveState();
+            openChapter(appState.currentChapterId);
+        }
+
+        function adjustArabicFont(delta) {
+            appState.arabicFontSize = Math.min(40, Math.max(18, appState.arabicFontSize + delta));
+            saveState();
+            document.querySelectorAll(".dynamic-arabic-size").forEach(el => {
+                el.style.fontSize = `${appState.arabicFontSize}px`;
+            });
+        }
+
+        function updateReaderModeButtons() {
+            const bBtn = document.getElementById("btn-mode-beginner");
+            const cBtn = document.getElementById("btn-mode-complete");
+            if (appState.readerMode === "beginner") {
+                bBtn.className = "px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-emerald-800 text-white shadow-sm";
+                cBtn.className = "px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600";
+            } else {
+                cBtn.className = "px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-emerald-800 text-white shadow-sm";
+                bBtn.className = "px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600";
+            }
+        }
+
+        function openChapter(chapterId) {
+            const curriculum = getCurriculum();
+            const idx = curriculum.findIndex(c => c.id === chapterId);
+            if (idx === -1) return;
+
+            const chapter = curriculum[idx];
+            appState.currentChapterId = chapterId;
+            switchView("lesson");
+            updateReaderModeButtons();
+
+            document.getElementById("lesson-badge").textContent = `Bab ${chapter.number} • ${chapter.baitRange}`;
+            document.getElementById("lesson-title").textContent = chapter.title;
+            document.getElementById("lesson-subtitle").textContent = chapter.summary;
+            document.getElementById("lesson-arabic-title").textContent = chapter.arabicTitle;
+            document.getElementById("lesson-intro").textContent = chapter.introForBeginners;
+
+            const prevBtn = document.getElementById("prev-chapter-btn");
+            const nextBtn = document.getElementById("next-chapter-btn");
+            prevBtn.disabled = idx === 0;
+            prevBtn.onclick = () => openChapter(curriculum[idx - 1].id);
+            nextBtn.disabled = idx === curriculum.length - 1;
+            nextBtn.onclick = () => openChapter(curriculum[idx + 1].id);
+
+            const baitsContainer = document.getElementById("baits-container");
+            baitsContainer.innerHTML = "";
+            const isCompleteMode = appState.readerMode === "complete";
+
+            chapter.baits.forEach(bait => {
+                const isMemorized = appState.memorizedBaits.includes(bait.number);
+                const isBookmarked = appState.bookmarkedBaits.includes(bait.number);
+                const savedNote = appState.baitNotes[bait.number] || "";
+
+                const examplesHTML = (bait.examples || []).map((ex, eIdx) => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Contoh ${eIdx + 1}</span>
+                            <p class="font-arabic text-xl font-bold text-slate-900 text-right" dir="rtl">${ex.arabic}</p>
+                        </div>
+                        <p class="text-[11px] italic text-slate-500">${ex.latin}</p>
+                        <p class="text-xs font-semibold text-slate-800">"${ex.meaning}"</p>
+                        <div class="pt-1.5 mt-1 border-t border-slate-200 text-[11px] text-slate-600">
+                            <strong class="text-emerald-900">I'rab:</strong> ${ex.irab}
+                        </div>
+                    </div>
+                `).join("");
+
+                const art = document.createElement("article");
+                art.className = "bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm";
+                art.innerHTML = `
+                    <!-- Matan Arab & Aksi Bait -->
+                    <div class="bg-emerald-950 text-white p-5 sm:p-7">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-amber-500 text-emerald-950 text-xs font-extrabold">Bait ke-${bait.number}</span>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="speakArabic('${bait.arabicFirst.replace(/'/g, "\\'")} ${bait.arabicSecond.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-amber-300 transition" title="Dengarkan Lafal Arab">
+                                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="toggleMemorized(${bait.number})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition ${isMemorized ? 'bg-emerald-600 text-white' : 'bg-emerald-900 text-emerald-200 hover:bg-emerald-800'}">
+                                    <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                                    <span>${isMemorized ? 'Hafal' : 'Tandai Hafal'}</span>
+                                </button>
+                                <button onclick="toggleBookmark(${bait.number})" class="p-2 rounded-xl transition ${isBookmarked ? 'bg-amber-500 text-emerald-950' : 'bg-emerald-900 text-emerald-200 hover:bg-emerald-800'}" title="Bookmark Bait">
+                                    <i data-lucide="bookmark" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="copyBaitText('${bait.arabicFirst} - ${bait.arabicSecond}')" class="p-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-200 transition" title="Salin Matan">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-center py-4 px-3 rounded-2xl bg-emerald-900/60 border border-emerald-800" dir="rtl">
+                            <p class="arabic-bait dynamic-arabic-size font-bold text-amber-300" style="font-size:${appState.arabicFontSize}px">${bait.arabicFirst}</p>
+                            <p class="arabic-bait dynamic-arabic-size font-bold text-white" style="font-size:${appState.arabicFontSize}px">${bait.arabicSecond}</p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-emerald-800/80">
+                            <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold mb-1">Terjemah Makna Bait:</p>
+                            <p class="text-xs sm:text-sm text-emerald-50 font-medium leading-relaxed">"${bait.translation}"</p>
+                        </div>
+                    </div>
+
+                    <!-- Pembahasan -->
+                    <div class="p-5 sm:p-7 space-y-5">
+                        <!-- Inti Pemula (Selalu Tampil) -->
+                        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Inti Cepat untuk Pemula
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${bait.beginnerNote || bait.ibnuAqilExplanation}</p>
+                        </div>
+
+                        <!-- Mode Lengkap: Syarah Ibnu Aqil + Bedah 3 Ilmu -->
+                        ${isCompleteMode ? `
+                            <div>
+                                <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5 mb-2">
+                                    <i data-lucide="book-open-check" class="w-4 h-4 text-emerald-700"></i> Penjelasan Syarah Ibnu Aqil
+                                </h4>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-emerald-50/40 p-4 rounded-2xl border border-emerald-100">${bait.ibnuAqilExplanation}</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/30">
+                                    <span class="text-[11px] font-extrabold text-emerald-800 uppercase block mb-1">Bedah Nahwu</span>
+                                    <p class="text-xs text-slate-700 leading-relaxed">${bait.nahwuAnalysis}</p>
+                                </div>
+                                <div class="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/30">
+                                    <span class="text-[11px] font-extrabold text-amber-800 uppercase block mb-1">Bedah Shorof</span>
+                                    <p class="text-xs text-slate-700 leading-relaxed">${bait.shorofAnalysis}</p>
+                                </div>
+                                <div class="p-3.5 rounded-2xl border border-indigo-200 bg-indigo-50/30">
+                                    <span class="text-[11px] font-extrabold text-indigo-800 uppercase block mb-1">Bedah Balaghah</span>
+                                    <p class="text-xs text-slate-700 leading-relaxed">${bait.balaghahAnalysis}</p>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <!-- Contoh Kalimat -->
+                        ${examplesHTML ? `
+                            <div>
+                                <h4 class="text-xs sm:text-sm font-bold text-slate-900 mb-2.5 flex items-center gap-1.5">
+                                    <i data-lucide="list-checks" class="w-4 h-4 text-emerald-700"></i> Contoh Kalimat & I'rab
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${examplesHTML}</div>
+                            </div>
+                        ` : ''}
+
+                        <!-- Catatan Pribadi Santri -->
+                        <div class="pt-3 border-t border-slate-100">
+                            <label class="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1.5 mb-1.5">
+                                <i data-lucide="pen-line" class="w-3.5 h-3.5"></i> Catatan Pribadi Santri (Tersimpan Otomatis)
+                            </label>
+                            <textarea rows="2" onchange="saveBaitNote(${bait.number}, this.value)" placeholder="Tulis catatan faidah dari Ustad Ilmi untuk bait ini..."
+                                      class="w-full p-3 rounded-xl border border-slate-200 text-xs text-slate-700 bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-600">${savedNote}</textarea>
+                        </div>
+                    </div>
+                `;
+                baitsContainer.appendChild(art);
+            });
+
+            renderChapterQuiz(chapter);
+            lucide.createIcons();
+        }
+
+        // Fitur Interaktif Bait: Suara Arab, Hafal, Bookmark, Catatan, Salin
+        function speakArabic(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Browser Anda tidak mendukung fitur suara.", "info");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "ar-SA";
+            utter.rate = 0.85;
+            window.speechSynthesis.speak(utter);
+            showToast("Membacakan lafaz matan Arab...", "info");
+        }
+
+        function toggleMemorized(baitNum) {
+            const i = appState.memorizedBaits.indexOf(baitNum);
+            if (i > -1) {
+                appState.memorizedBaits.splice(i, 1);
+                showToast(`Bait ${baitNum} dihapus dari daftar hafal.`, "info");
+            } else {
+                appState.memorizedBaits.push(baitNum);
+                showToast(`MasyaAllah! Bait ${baitNum} ditandai sudah hafal.`);
+            }
+            saveState();
+            if (appState.currentView === "lesson") openChapter(appState.currentChapterId);
+            if (appState.currentView === "tahfidz") renderTahfidzView();
+        }
+
+        function toggleBookmark(baitNum) {
+            const i = appState.bookmarkedBaits.indexOf(baitNum);
+            if (i > -1) {
+                appState.bookmarkedBaits.splice(i, 1);
+                showToast(`Bookmark Bait ${baitNum} dilepas.`, "info");
+            } else {
+                appState.bookmarkedBaits.push(baitNum);
+                showToast(`Bait ${baitNum} disimpan ke Bookmark.`);
+            }
+            saveState();
+            if (appState.currentView === "lesson") openChapter(appState.currentChapterId);
+            if (appState.currentView === "tahfidz") renderTahfidzView();
+        }
+
+        function saveBaitNote(baitNum, text) {
+            appState.baitNotes[baitNum] = text.trim();
+            saveState();
+            showToast("Catatan pribadi tersimpan.");
+        }
+
+        function copyBaitText(text) {
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand("copy");
+                showToast("Matan bait berhasil disalin!");
+            } catch (e) { showToast("Gagal menyalin teks.", "error"); }
+            document.body.removeChild(temp);
+        }
+
+        // =====================================================================
+        // TAMRINAT / KUIS PER BAB
+        // =====================================================================
+        function renderChapterQuiz(chapter) {
+            const container = document.getElementById("quiz-questions-container");
+            const badge = document.getElementById("quiz-status-badge");
+            const feedback = document.getElementById("quiz-feedback");
+            container.innerHTML = "";
+            feedback.innerHTML = "";
+
+            const isPassed = appState.completedChapters.includes(chapter.id);
+            const savedScore = appState.quizScores[chapter.id];
+            if (isPassed) {
+                badge.textContent = `Lulus (${savedScore}%)`;
+                badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+            } else {
+                badge.textContent = "Belum Lulus";
+                badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
+            }
+
+            chapter.quiz.forEach((q, qIdx) => {
+                const div = document.createElement("div");
+                div.className = "p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5";
+                const opts = q.options.map((opt, oIdx) => `
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 cursor-pointer transition">
+                        <input type="radio" name="quiz-q-${qIdx}" value="${oIdx}" class="mt-0.5 text-emerald-700">
+                        <span class="text-xs sm:text-sm text-slate-800 font-medium">${opt}</span>
+                    </label>
+                `).join("");
+                div.innerHTML = `
+                    <p class="text-xs sm:text-sm font-bold text-slate-900">${qIdx + 1}. ${q.question}</p>
+                    <div class="space-y-2">${opts}</div>
+                    <div id="quiz-exp-${qIdx}" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function submitChapterQuiz() {
+            const chapter = getCurriculum().find(c => c.id === appState.currentChapterId);
+            if (!chapter) return;
+
+            let correct = 0;
+            for (let i = 0; i < chapter.quiz.length; i++) {
+                if (!document.querySelector(`input[name="quiz-q-${i}"]:checked`)) {
+                    showToast("Mohon jawab semua soal tamrinat terlebih dahulu.", "info");
+                    return;
+                }
+            }
+
+            chapter.quiz.forEach((q, i) => {
+                const chosen = parseInt(document.querySelector(`input[name="quiz-q-${i}"]:checked`).value, 10);
+                const exp = document.getElementById(`quiz-exp-${i}`);
+                exp.classList.remove("hidden");
+                if (chosen === q.correctIndex) {
+                    correct++;
+                    exp.className = "p-3 rounded-xl text-xs bg-emerald-100 text-emerald-950 border border-emerald-200";
+                    exp.innerHTML = `<strong>Benar!</strong> ${q.explanation}`;
+                } else {
+                    exp.className = "p-3 rounded-xl text-xs bg-rose-50 text-rose-900 border border-rose-200";
+                    exp.innerHTML = `<strong>Kurang Tepat.</strong> ${q.explanation}`;
+                }
+            });
+
+            const score = Math.round((correct / chapter.quiz.length) * 100);
+            const feedback = document.getElementById("quiz-feedback");
+            if (score >= 70) {
+                if (!appState.completedChapters.includes(chapter.id)) appState.completedChapters.push(chapter.id);
+                appState.quizScores[chapter.id] = score;
+                saveState();
+                feedback.innerHTML = `<span class="text-emerald-700">Alhamdulillah! Lulus Bab ${chapter.number} dengan nilai ${score}%.</span>`;
+                showToast(`Mumtaz! Bab ${chapter.number} lulus (${score}%).`);
+            } else {
+                feedback.innerHTML = `<span class="text-rose-600">Nilai ${score}%. Pelajari kembali catatan di atas lalu coba lagi.</span>`;
+                showToast("Nilai belum mencapai 70%. Coba lagi!", "info");
+            }
+        }
+
+        // =====================================================================
+        // MODE TAHFIDZ / HAFALAN NADZOM
+        // =====================================================================
+        function populateTahfidzChapterFilter() {
+            const sel = document.getElementById("tahfidz-chapter-filter");
+            if (sel.options.length > 1) return;
+            getCurriculum().forEach(ch => {
+                const opt = document.createElement("option");
+                opt.value = ch.id;
+                opt.textContent = `Bab ${ch.number}: ${ch.title}`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function toggleTahfidzOption(key) {
+            tahfidzState[key] = !tahfidzState[key];
+            renderTahfidzView();
+        }
+
+        function renderTahfidzView() {
+            populateTahfidzChapterFilter();
+            const chFilter = document.getElementById("tahfidz-chapter-filter").value;
+            const stFilter = document.getElementById("tahfidz-status-filter").value;
+
+            const btnSec = document.getElementById("btn-hide-second");
+            const btnTr = document.getElementById("btn-hide-trans");
+            btnSec.className = `flex-1 py-2.5 px-3 rounded-xl text-xs font-bold border transition ${tahfidzState.hideSecond ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-700 border-slate-200'}`;
+            btnTr.className = `flex-1 py-2.5 px-3 rounded-xl text-xs font-bold border transition ${tahfidzState.hideTrans ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-700 border-slate-200'}`;
+
+            let allBaits = [];
+            getCurriculum().forEach(ch => {
+                if (chFilter === "all" || ch.id === chFilter) {
+                    ch.baits.forEach(b => allBaits.push({ ...b, chapterTitle: ch.title, chapterNum: ch.number }));
+                }
+            });
+
+            document.getElementById("tahfidz-count-text").textContent = `${appState.memorizedBaits.length} / ${getCurriculum().reduce((s, c) => s + c.baits.length, 0)}`;
+
+            const filtered = allBaits.filter(b => {
+                if (stFilter === "memorized") return appState.memorizedBaits.includes(b.number);
+                if (stFilter === "unmemorized") return !appState.memorizedBaits.includes(b.number);
+                if (stFilter === "bookmarked") return appState.bookmarkedBaits.includes(b.number);
+                return true;
+            });
+
+            const container = document.getElementById("tahfidz-cards-container");
+            container.innerHTML = "";
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-3xl border border-slate-200 text-center text-sm text-slate-500">Tidak ada bait yang sesuai dengan filter ini.</div>`;
+                return;
+            }
+
+            filtered.forEach(b => {
+                const isMem = appState.memorizedBaits.includes(b.number);
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full">Bait ${b.number} • Bab ${b.chapterNum}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="speakArabic('${b.arabicFirst.replace(/'/g, "\\'")} ${b.arabicSecond.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-slate-100 text-emerald-800 hover:bg-slate-200"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                            <button onclick="toggleMemorized(${b.number})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${isMem ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                                ${isMem ? '✓ Sudah Hafal' : 'Tandai Hafal'}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-center p-4 rounded-2xl bg-emerald-950 text-white" dir="rtl">
+                        <p class="arabic-bait text-2xl font-bold text-amber-300">${b.arabicFirst}</p>
+                        <div onclick="this.querySelector('.blur-target').classList.toggle('blur-md'); this.querySelector('.blur-target').classList.toggle('select-none');" class="cursor-pointer group relative">
+                            <p class="arabic-bait text-2xl font-bold text-white transition blur-target ${tahfidzState.hideSecond ? 'blur-md select-none' : ''}">${b.arabicSecond}</p>
+                            ${tahfidzState.hideSecond ? '<span class="text-[10px] font-sans text-emerald-300 block mt-1">(Ketuk untuk intip/tutup Syathr 2)</span>' : ''}
+                        </div>
+                    </div>
+                    <div onclick="this.querySelector('.trans-target').classList.toggle('blur-sm');" class="p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
+                        <p class="text-xs text-slate-700 trans-target transition ${tahfidzState.hideTrans ? 'blur-sm select-none' : ''}">"${b.translation}"</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // KAMUS & MATRIKS TANDA I'RAB
+        // =====================================================================
+        function renderIrabMatrix() {
+            const tbody = document.getElementById("irab-matrix-body");
+            tbody.innerHTML = IRAB_MATRIX.map(row => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-slate-900">${row.type}</td>
+                    <td class="p-3 text-emerald-900 font-medium">${row.rafa}</td>
+                    <td class="p-3 text-amber-900 font-medium">${row.nashab}</td>
+                    <td class="p-3 text-sky-900 font-medium">${row.jar}</td>
+                    <td class="p-3 text-rose-900 font-medium">${row.jazm}</td>
+                </tr>
+            `).join("");
+        }
+
+        function renderGlossary(query = "") {
+            const grid = document.getElementById("glossary-grid");
+            const q = query.toLowerCase();
+            const items = GLOSSARY_ITEMS.filter(g => g.term.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.cat.toLowerCase().includes(q));
+            grid.innerHTML = items.map(g => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h4 class="text-sm font-bold text-slate-900">${g.term}</h4>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${g.cat === 'Nahwu' ? 'bg-emerald-100 text-emerald-800' : (g.cat === 'Shorof' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800')}">${g.cat}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${g.desc}</p>
+                </div>
+            `).join("");
+        }
+
+        // =====================================================================
+        // MODAL INDEKS 78 BAB & IMPOR BAIT KUSTOM
+        // =====================================================================
+        function openIndexModal() {
+            const modal = document.getElementById("index-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            renderFullIndexMap();
+            const sel = document.getElementById("import-target-chapter");
+            sel.innerHTML = BASE_CURRICULUM.map(c => `<option value="${c.id}">Bab ${c.number}: ${c.title} (${c.baitRange})</option>`).join("");
+        }
+
+        function closeIndexModal() {
+            document.getElementById("index-modal").classList.add("hidden");
+            document.getElementById("index-modal").classList.remove("flex");
+        }
+
+        function switchIndexTab(tab) {
+            document.getElementById("panel-index-map").classList.toggle("hidden", tab !== "map");
+            document.getElementById("panel-index-import").classList.toggle("hidden", tab !== "import");
+            document.getElementById("tab-index-map").className = tab === "map" ? "px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-700 text-emerald-800" : "px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500";
+            document.getElementById("tab-index-import").className = tab === "import" ? "px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-700 text-emerald-800" : "px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500";
+        }
+
+        function renderFullIndexMap(query = "") {
+            const container = document.getElementById("full-index-list");
+            const q = query.toLowerCase();
+            const filtered = FULL_78_INDEX.filter(item => item.toLowerCase().includes(q));
+            container.innerHTML = filtered.map(item => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">${item}</div>
+            `).join("");
+        }
+
+        function importCustomBaits() {
+            const targetId = document.getElementById("import-target-chapter").value;
+            const raw = document.getElementById("import-json-input").value.trim();
+            if (!raw) { showToast("Silakan tempel data JSON bait terlebih dahulu.", "info"); return; }
+            try {
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) throw new Error("Format harus berupa JSON Array [...]");
+                if (!appState.customBaits[targetId]) appState.customBaits[targetId] = [];
+                appState.customBaits[targetId] = [...appState.customBaits[targetId], ...parsed];
+                saveState();
+                showToast(`Berhasil menambahkan ${parsed.length} bait kustom ke bab pilihan!`);
+                document.getElementById("import-json-input").value = "";
+                closeIndexModal();
+                openChapter(targetId);
+            } catch (e) {
+                showToast("Format JSON tidak valid: " + e.message, "error");
+            }
+        }
+
+        function resetCustomBaits() {
+            appState.customBaits = {};
+            saveState();
+            showToast("Semua bait kustom telah dihapus.", "info");
+        }
+
+        // =====================================================================
+        // BACKUP & RESTORE PROGRES (.JSON)
+        // =====================================================================
+        function exportProgressJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `progres_alfiyyah_${(appState.studentName || "santri").replace(/\s+/g, "_")}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("File cadangan progres berhasil diunduh!");
+        }
+
+        function importProgressJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    appState = { ...appState, ...imported, isAuthenticated: true };
+                    saveState();
+                    updateStudentNameUI();
+                    showToast("Progres belajar berhasil dipulihkan!");
+                } catch (err) {
+                    showToast("File cadangan tidak valid.", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // =====================================================================
+        // MOBILE SIDEBAR & PRINT CERTIFICATE
+        // =====================================================================
+        const sidebar = document.getElementById("sidebar");
+        const backdrop = document.getElementById("sidebar-backdrop");
+        function openMobileSidebar() { sidebar.classList.remove("-translate-x-full"); backdrop.classList.remove("hidden"); }
+        function closeMobileSidebar() { sidebar.classList.add("-translate-x-full"); backdrop.classList.add("hidden"); }
+        document.getElementById("mobile-menu-btn").addEventListener("click", openMobileSidebar);
+        document.getElementById("close-sidebar-btn").addEventListener("click", closeMobileSidebar);
+        backdrop.addEventListener("click", closeMobileSidebar);
+        document.getElementById("search-curriculum").addEventListener("input", e => renderSidebarModules(e.target.value));
+
+        function printCertificate() {
+            window.print();
+        }
+
+        // =====================================================================
+        // INISIALISASI APLIKASI
+        // =====================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById("cert-date").textContent = new Date().toLocaleDateString('id-ID', options);
+            document.getElementById("cert-number").textContent = `LBBA-ALF-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+
+            updateStudentNameUI();
+            updateGlobalProgressUI();
+            switchView("dashboard");
+            lucide.createIcons();
+
+            // Wajib melewati gerbang 2 langkah (Nama + Password alfiyyah76) jika belum login
+            if (!appState.isAuthenticated || !appState.studentName) {
+                showAuthGate();
+            }
+        });
+    </script>
+</body>
+</html>
